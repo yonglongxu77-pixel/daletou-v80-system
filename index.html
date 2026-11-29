@@ -1,71 +1,238 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
 <title>大乐透 V8.0 研究系统</title>
 <style>
-*{box-sizing:border-box;margin:0;padding:0;font-family:system-ui}
-body{background:#181a24;color:#fff;padding:16px}
-.header{background:linear-gradient(135deg,#2563eb,#9333ea);border-radius:20px;padding:24px;margin-bottom:20px}
-.header h1{font-size:32px;margin-bottom:8px}
-.header p{opacity:0.9}
-.box{background:#242838;border-radius:16px;padding:20px;margin-bottom:16px}
-.box h3{color:#60a5fa;margin-bottom:12px;font-size:20px}
-.tip{font-size:14px;color:#b8c2cc;margin-bottom:10px}
-textarea{width:100%;min-height:180px;background:#171a26;border:3px solid #f5b841;border-radius:12px;color:#fff;padding:14px;font-size:16px;outline:none}
-.btn-group{display:flex;gap:12px;margin-top:16px}
-button{flex:1;padding:14px;border:none;border-radius:12px;font-size:18px;font-weight:bold}
-.blue{background:#2563eb;color:white}
-.grey{background:#44495c;color:#ddd}
-.green{background:#16a34a;color:white}
-#result{white-space:pre-wrap;margin-top:10px;font-size:15px;line-height:1.6}
+  :root{
+    --bg:#0f1117;
+    --panel:#171a24;
+    --panel-2:#1c2030;
+    --line:#262a3a;
+    --gold:#f5b841;
+    --blue:#3b82f6;
+    --green:#22c55e;
+    --red:#ef4444;
+    --text:#f5f7ff;
+    --muted:#9aa3b2;
+  }
+
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  html,body{background:var(--bg);color:var(--text);font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif}
+  body{padding:14px 12px 40px}
+
+  .header{
+    background:linear-gradient(135deg,#2563eb 0%,#7c3aed 55%,#9333ea 100%);
+    border-radius:22px;
+    padding:22px 18px 18px;
+    box-shadow:0 10px 30px rgba(37,99,235,.35);
+    margin-bottom:14px;
+    position:relative;
+    overflow:hidden;
+  }
+  .header::before{
+    content:"";
+    position:absolute;right:-40px;top:-40px;
+    width:180px;height:180px;border-radius:50%;
+    background:radial-gradient(circle,rgba(255,255,255,.18),transparent 70%);
+  }
+  .header h1{font-size:24px;font-weight:800;letter-spacing:.5px}
+  .header p{font-size:12px;color:rgba(255,255,255,.82);margin-top:6px;line-height:1.5}
+  .header .badge{
+    display:inline-block;margin-top:10px;padding:5px 10px;
+    background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.22);
+    border-radius:999px;font-size:11px;color:#fff;
+  }
+
+  .panel{
+    background:var(--panel);
+    border:1px solid var(--line);
+    border-radius:20px;
+    padding:16px;
+    margin-bottom:14px;
+    box-shadow:0 6px 18px rgba(0,0,0,.18);
+  }
+  .panel h3{
+    font-size:17px;color:#fff;margin-bottom:10px;
+    display:flex;align-items:center;gap:8px;
+  }
+  .panel h3 .dot{
+    width:8px;height:8px;border-radius:50%;
+    background:linear-gradient(135deg,var(--blue),var(--green));
+  }
+  .tip{font-size:12px;color:var(--muted);line-height:1.5;margin-bottom:10px}
+
+  textarea{
+    width:100%;min-height:150px;max-height:260px;
+    background:#111420;color:#fff;
+    border:2px solid var(--gold);border-radius:14px;
+    padding:12px 14px;font-size:13px;line-height:1.65;
+    outline:none;resize:vertical;
+    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  }
+  textarea:focus{border-color:#ffd36e;box-shadow:0 0 0 3px rgba(245,184,65,.18)}
+
+  .btn-row{display:flex;gap:10px;margin-top:14px}
+  button{
+    flex:1;padding:13px 10px;border:none;border-radius:14px;
+    font-size:15px;font-weight:700;color:#fff;cursor:pointer;
+    transition:transform .05s ease, filter .15s ease;
+  }
+  button:active{transform:translateY(1px)}
+  .btn-blue{background:linear-gradient(135deg,#2563eb,#1d4ed8);box-shadow:0 6px 14px rgba(37,99,235,.35)}
+  .btn-gray{background:linear-gradient(135deg,#475066,#353c4e)}
+  .btn-green{background:linear-gradient(135deg,#16a34a,#15803d);box-shadow:0 6px 14px rgba(22,163,74,.35)}
+  .btn-orange{background:linear-gradient(135deg,#f97316,#ea580c);box-shadow:0 6px 14px rgba(249,115,22,.35)}
+
+  .chart-box{
+    background:#0b0e18;border:1px solid #1f2435;border-radius:16px;padding:12px;overflow-x:auto}
+  canvas{display:block;background:#0b0e18;border-radius:10px}
+
+  .stats-grid{
+    display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px;
+  }
+  .stat-card{
+    background:var(--panel-2);border:1px solid var(--line);
+    border-radius:14px;padding:12px;
+  }
+  .stat-card.full{grid-column:1 / -1}
+  .stat-card .label{font-size:12px;color:var(--muted);margin-bottom:8px;display:flex;align-items:center;gap:6px}
+  .tag-row{display:flex;flex-wrap:wrap;gap:7px}
+  .tag{
+    min-width:30px;padding:6px 8px;border-radius:9px;font-size:14px;font-weight:700;text-align:center;
+    background:#111420;border:1px solid #2a2f42;color:#fff;
+  }
+  .tag.blue{background:rgba(59,130,246,.12);border-color:rgba(59,130,246,.35);color:#93c5fd}
+  .tag.red{background:rgba(239,68,68,.12);border-color:rgba(239,68,68,.35);color:#fca5a5}
+  .tag.green{background:rgba(34,197,94,.12);border-color:rgba(34,197,94,.35);color:#86efac}
+
+  .result-panel{
+    background:#111420;border:1px solid var(--line);border-radius:14px;padding:14px;margin-top:12px;
+    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13px;line-height:1.75;color:#e5e7ff;
+  }
+  .group-row{display:flex;flex-direction:column;gap:8px;margin-bottom:10px}
+  .group-item{
+    display:flex;justify-content:space-between;align-items:center;gap:10px;
+    background:#0b0e18;border:1px solid #1f2435;border-radius:12px;padding:10px 12px;
+  }
+  .group-item .name{font-size:12px;color:var(--muted)}
+  .group-item .nums{font-size:15px;font-weight:700;letter-spacing:.5px;color:#fff}
+  .group-item.fixed{border-color:rgba(245,184,65,.4);background:rgba(245,184,65,.06)}
+  .group-item.fixed .name{color:#f5b841}
+
+  /* 随机区样式 */
+  .random-box{
+    display:flex;align-items:center;gap:12px;margin-top:10px
+  }
+  .random-num{
+    flex:1;
+    background:#0b0e18;border:1px solid #f9731644;border-radius:14px;
+    padding:14px;text-align:center;font-size:18px;font-weight:bold;color:#ffb980;
+    letter-spacing:2px;
+  }
+
+  .warn{
+    margin-top:14px;padding:12px;border-radius:14px;
+    background:rgba(245,184,65,.08);border:1px solid rgba(245,184,65,.25);
+    font-size:12px;color:#ffd36e;line-height:1.6;
+  }
+
+  @media (max-width:360px){
+    .header h1{font-size:22px}
+    .stats-grid{grid-template-columns:1fr}
+    .random-box{flex-direction:column}
+  }
 </style>
 </head>
 <body>
+
 <div class="header">
-<h1>大乐透 V8.0 研究系统</h1>
-<p>仅供娱乐统计，开奖完全随机，不代表预测｜频次+遗漏+冷热号</p>
+  <h1>大乐透 V8.0 研究系统</h1>
+  <p>仅供娱乐统计，开奖完全随机，不代表预测结果。支持频次、遗漏、冷热号与走势图分析。</p>
+  <span class="badge">冷热号 · 遗漏 · 走势图 · 随机区 · 3组号码生成</span>
 </div>
 
-<div class="box">
-<h3>历史开奖数据区</h3>
-<div class="tip">格式: 一行一期, 01 02 03 04 05 + 01 02, 旧期放上面、最新期放最后一行</div>
-<textarea id="dataInput" placeholder="粘贴全部历史开奖号码..."></textarea>
-<div class="btn-group">
-<button class="blue" onclick="calc()">加载并统计</button>
-<button class="grey" onclick="clearAll()">清空</button>
-<button class="green" onclick="genThree()">生成3组号码</button>
-</div>
+<!-- 👉 新增：独立随机区面板 -->
+<div class="panel">
+  <h3><span class="dot"></span>随机区</h3>
+  <div class="tip">点击按钮随机开出一注，纯娱乐，和下方三组生成互不干扰</div>
+  <div class="random-box">
+    <div class="random-num" id="singleRandom">-- -- -- -- -- + -- --</div>
+    <button class="btn-orange" onclick="singleRandom()">随机一注</button>
+  </div>
 </div>
 
-<div class="box">
-<h3>统计结果</h3>
-<div id="result"></div>
+<div class="panel">
+  <h3><span class="dot"></span>历史开奖数据区</h3>
+  <div class="tip">格式：一行一期。支持“01 02 03 04 05 + 01 02”或“26043 | 08 12 14 19 22 | 11 12 |”，旧期在上，新期在下。</div>
+  <textarea id="dataInput" placeholder="粘贴开奖数据..."></textarea>
+
+  <div class="btn-row">
+    <button class="btn-blue" onclick="calc()">加载并统计</button>
+    <button class="btn-gray" onclick="clearAll()">清空</button>
+    <button class="btn-green" onclick="genThree()">生成3组号码</button>
+  </div>
+</div>
+
+<div class="panel">
+  <h3><span class="dot"></span>号码走势图</h3>
+  <div class="tip">蓝色圆点为前区1-35，绿色圆点为后区1-12；横向为开奖期号，可左右滑动</div>
+  <div class="chart-box">
+    <canvas id="chartCanvas"></canvas>
+  </div>
+</div>
+
+<div class="panel">
+  <h3><span class="dot"></span>统计 & 号码结果</h3>
+  <div id="result"></div>
 </div>
 
 <script>
-// 统计逻辑
+const canvas = document.getElementById('chartCanvas');
+const ctx = canvas.getContext('2d');
+let parseData = [];
+
+// 解析数据函数（兼容两种格式）
+function parseLines(text){
+    const lines = text.split('\n').filter(x=>x.trim());
+    const res = [];
+    for(let line of lines){
+        line = line.trim();
+        let fs,bs;
+        if(line.includes('|')){
+            const parts = line.split('|').map(s=>s.trim()).filter(s=>s);
+            fs = parts[1].split(/\s+/).map(Number);
+            bs = parts[2].split(/\s+/).map(Number);
+        }else if(line.includes('+')){
+            const [f,b] = line.split('+').map(s=>s.trim());
+            fs = f.split(/\s+/).map(Number);
+            bs = b.split(/\s+/).map(Number);
+        }else continue;
+        res.push({front:fs,back:bs});
+    }
+    return res;
+}
+
+// 统计+绘图入口
 function calc(){
     const text = document.getElementById('dataInput').value.trim();
     if(!text){alert("请粘贴开奖数据！");return;}
-    const lines = text.split('\n').filter(x=>x.trim());
+    parseData = parseLines(text);
+    if(parseData.length === 0){alert("数据格式识别失败！");return;}
+
     const frontCnt = {},backCnt={},frontMiss={},backMiss={};
     for(let i=1;i<=35;i++) frontCnt[i]=0,frontMiss[i]=0;
     for(let i=1;i<=12;i++) backCnt[i]=0,backMiss[i]=0;
-    // 遍历，从旧到新
-    for(let idx=0;idx<lines.length;idx++){
-        const line = lines[idx].trim();
-        const [f,b] = line.split('+').map(s=>s.trim());
-        const fs = f.split(/\s+/).map(Number);
-        const bs = b.split(/\s+/).map(Number);
+
+    for(let idx=0;idx<parseData.length;idx++){
+        const fs = parseData[idx].front;
+        const bs = parseData[idx].back;
         fs.forEach(n=>{frontCnt[n]++;frontMiss[n]=0;})
         bs.forEach(n=>{backCnt[n]++;backMiss[n]=0;})
-        //没出现的号码遗漏+1
         for(let k in frontMiss) if(!fs.includes(Number(k))) frontMiss[k]++;
         for(let k in backMiss) if(!bs.includes(Number(k))) backMiss[k]++;
     }
-    //排序冷热
     const frontArr = Object.entries(frontCnt).map(([k,v])=>({n:+k,c:v,m:frontMiss[k]}));
     const backArr = Object.entries(backCnt).map(([k,v])=>({n:+k,c:v,m:backMiss[k]}));
     frontArr.sort((a,b)=>b.c-a.c);
@@ -75,20 +242,96 @@ function calc(){
     out+="\n【后区｜号码｜次数｜遗漏期】\n";
     backArr.forEach(x=>out+=`${String(x.n).padStart(2,'0')} ｜ ${x.c}次 ｜遗漏${x.m}\n`)
     out+="\n🔥前区热号TOP8："+frontArr.slice(0,8).map(x=>String(x.n).padStart(2,'0')).join(' ');
-    out+="\n❄️前区冷号TOP8："+frontArr.reverse().slice(0,8).map(x=>String(x.n).padStart(2,'0')).join(' ');
+    out+="\n❄️前区冷号TOP8："+[...frontArr].reverse().slice(0,8).map(x=>String(x.n).padStart(2,'0')).join(' ');
     out+="\n🔥后区热号TOP4："+backArr.slice(0,4).map(x=>String(x.n).padStart(2,'0')).join(' ');
-    out+="\n❄️后区冷号TOP4："+backArr.reverse().slice(0,4).map(x=>String(x.n).padStart(2,'0')).join(' ');
+    out+="\n❄️后区冷号TOP4："+[...backArr].reverse().slice(0,4).map(x=>String(x.n).padStart(2,'0')).join(' ');
     document.getElementById('result').innerText=out;
+
+    drawChart();
+}
+
+// 绘制走势图
+function drawChart(){
+    const colW = 24;
+    const rowH = 22;
+    const pad = 30;
+    const totalRow = 35 + 12;
+    canvas.width = pad + parseData.length * colW + 10;
+    canvas.height = pad + totalRow * rowH + 10;
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    ctx.fillStyle="#aaa";
+    ctx.font="12px system-ui";
+
+    // 画前区1-35
+    for(let num=1;num<=35;num++){
+        let y = pad + (num-1)*rowH;
+        ctx.fillText(String(num).padStart(2,'0'), 2, y+14);
+        for(let i=0;i<parseData.length;i++){
+            let x = pad + i*colW;
+            ctx.strokeStyle="#333";
+            ctx.strokeRect(x,y,colW,rowH);
+            if(parseData[i].front.includes(num)){
+                ctx.fillStyle="#3b82f6";
+                ctx.beginPath();
+                ctx.arc(x+colW/2,y+rowH/2,7,0,Math.PI*2);
+                ctx.fill();
+            }
+        }
+    }
+    //分割线
+    ctx.strokeStyle="#772222";
+    ctx.beginPath();
+    ctx.moveTo(pad, pad + 35*rowH);
+    ctx.lineTo(canvas.width, pad + 35*rowH);
+    ctx.stroke();
+    //后区1-12
+    for(let num=1;num<=12;num++){
+        let y = pad + 35*rowH + (num-1)*rowH;
+        ctx.fillText(String(num).padStart(2,'0'),2,y+14);
+        for(let i=0;i<parseData.length;i++){
+            let x = pad + i*colW;
+            ctx.strokeStyle="#333";
+            ctx.strokeRect(x,y,colW,rowH);
+            if(parseData[i].back.includes(num)){
+                ctx.fillStyle="#22c55e";
+                ctx.beginPath();
+                ctx.arc(x+colW/2,y+rowH/2,7,0,Math.PI*2);
+                ctx.fill();
+            }
+        }
+    }
 }
 
 function clearAll(){
     document.getElementById('dataInput').value='';
     document.getElementById('result').innerText='';
+    document.getElementById('singleRandom').innerText="-- -- -- -- -- + -- --";
+    parseData=[];
+    ctx.clearRect(0,0,canvas.width,canvas.height);
 }
 
-// 核心：生成三组
+//👉 单独随机一注（随机区）
+function singleRandom(){
+    function getOneTicket(){
+        let f=[];
+        while(f.length<5){
+            let r=Math.floor(Math.random()*35)+1;
+            if(!f.includes(r))f.push(r);
+        }
+        f.sort((a,b)=>a-b);
+        let bk=[];
+        while(bk.length<2){
+            let r=Math.floor(Math.random()*12)+1;
+            if(!bk.includes(r))bk.push(r);
+        }
+        bk.sort((a,b)=>a-b);
+        return f.map(x=>String(x).padStart(2,'0')).join(' ')+" + "+bk.map(x=>String(x).padStart(2,'0')).join(' ');
+    }
+    document.getElementById('singleRandom').innerText = getOneTicket();
+}
+
+//生成三组（原有功能，第三组固定长期跟号）
 function genThree(){
-    //随机取5个不重复前区1-35，2个后区1-12
     function getOne(){
         let f=[];
         while(f.length<5){
@@ -106,7 +349,7 @@ function genThree(){
     }
     const g1 = getOne();
     const g2 = getOne();
-    const g3 = getOne();
+    const g3 = "03 07 08 16 24 + 06 09";
     let txt = "=====随机娱乐号码【纯随机，不保证中奖】=====\n";
     txt += "① 第一组（当期参考）："+g1+"\n";
     txt += "② 第二组（当期参考）："+g2+"\n";
