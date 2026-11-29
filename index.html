@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
 <title>大乐透 V8.0 研究系统</title>
 <style>
   :root{
@@ -10,10 +10,9 @@
     --panel:#1a1d27;
     --cell:#232734;
     --line:#333847;
-    --red:#ef4444;
     --blue:#3b82f6;
     --green:#22c55e;
-    --gold:#f5b841;
+    --red:#ef4444;
     --text:#e8ebf2;
     --muted:#949ba8;
   }
@@ -65,14 +64,32 @@
     border-radius:10px;padding:12px;text-align:center;font-size:17px;letter-spacing:1px;color:#ffb070
   }
 
-  /* 走势图容器，横向滚动 */
-  .chart-wrap{
+  /* 表格走势核心 */
+  .table-wrap{
     overflow-x:auto;
     background:#151821;
     border-radius:10px;
     padding:8px;
   }
-  canvas{display:block}
+  table{border-collapse:collapse;min-width:max-content}
+  td,th{
+    width:36px;height:34px;
+    border:1px solid var(--line);
+    text-align:center;
+    font-size:13px;
+    position:relative;
+  }
+  th{background:#2c3140;color:#ccc;font-weight:normal}
+  .ball{
+    display:inline-block;
+    width:26px;height:26px;
+    border-radius:50%;
+    color:#fff;
+    line-height:26px;
+    font-weight:bold;
+  }
+  .ball-f{background:var(--blue)}
+  .ball-b{background:var(--green)}
 
   .stat-grid{
     display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px
@@ -117,21 +134,19 @@
 
 <div class="panel">
   <h3>📥 历史数据录入</h3>
-  <div class="tip">一行一期，格式示例：26043 | 01 02 03 04 05 | 01 02  或者 01 02 03 04 05 + 01 02</div>
+  <div class="tip">一行一期，示例：26043 | 01 02 03 04 05 | 01 02  或者 01 02 03 04 05 + 01 02</div>
   <textarea id="dataIn"></textarea>
   <div class="btn-row">
     <button class="b-blue" onclick="loadData()">加载走势+统计</button>
     <button class="b-gray" onclick="clearAll()">清空全部</button>
-    <button class="b-green" onclick="gen3()">生成3组</button>
+    <button class="b-green" onclick="gen3()">生成3组号码</button>
   </div>
 </div>
 
 <div class="panel">
-  <h3>📈 号码走势图（彩票样式）</h3>
-  <div class="tip">左侧=号码，上方=期次；蓝色=前区，绿色=后区；向右滑动查看更多期</div>
-  <div class="chart-wrap">
-    <canvas id="mainChart"></canvas>
-  </div>
+  <h3>📈 号码走势图（表格版）</h3>
+  <div class="tip">左侧号码，上方期号；蓝色球=前区，绿色球=后区，向右滑动查看更多期</div>
+  <div class="table-wrap" id="chartBox"></div>
 </div>
 
 <div class="panel">
@@ -140,8 +155,6 @@
 </div>
 
 <script>
-const canvas = document.getElementById('mainChart');
-const ctx = canvas.getContext('2d');
 let dataList = [];
 
 // 解析数据
@@ -167,10 +180,137 @@ function parseData(txt){
   return out;
 }
 
-// 核心绘制：彩票同款网格走势
-function draw(){
-  const colW = 34;
-  const rowH = 32;
-  const leftPad = 46;
-  const topPad = 36;
-  const sepGap = 16; // 前后
+// 绘制表格走势（替换canvas）
+function drawTable(){
+  const box = document.getElementById('chartBox');
+  if(!dataList.length){box.innerHTML='';return;}
+  let html='<table><thead><tr><th>号码</th>';
+  //表头期号
+  for(let i=0;i<dataList.length;i++){
+    html += `<th>${i+1}期</th>`;
+  }
+  html += '</tr></thead><tbody>';
+
+  //前区 1-35
+  for(let n=1;n<=35;n++){
+    html += `<tr><th>${String(n).padStart(2,'0')}</th>`;
+    for(let col=0;col<dataList.length;col++){
+      const has = dataList[col].f.includes(n);
+      if(has){
+        html += `<td><span class="ball ball-f">${String(n).padStart(2,'0')}</span></td>`;
+      }else{
+        html += `<td></td>`;
+      }
+    }
+    html += '</tr>';
+  }
+  //分割行
+  html += `<tr style="height:8px;background:#222"><td colspan="${dataList.length+1}"></td></tr>`;
+  //后区1-12
+  for(let n=1;n<=12;n++){
+    html += `<tr><th>${String(n).padStart(2,'0')}</th>`;
+    for(let col=0;col<dataList.length;col++){
+      const has = dataList[col].b.includes(n);
+      if(has){
+        html += `<td><span class="ball ball-b">${String(n).padStart(2,'0')}</span></td>`;
+      }else{
+        html += `<td></td>`;
+      }
+    }
+    html += '</tr>';
+  }
+  html += '</tbody></table>';
+  box.innerHTML = html;
+}
+
+//冷热遗漏
+function calcStat(){
+  let fCnt={},fMiss={},bCnt={},bMiss={};
+  for(let i=1;i<=35;i++){fCnt[i]=0;fMiss[i]=0}
+  for(let i=1;i<=12;i++){bCnt[i]=0;bMiss[i]=0}
+  for(let i=0;i<dataList.length;i++){
+    let item = dataList[i];
+    item.f.forEach(n=>{fCnt[n]++;fMiss[n]=0})
+    item.b.forEach(n=>{bCnt[n]++;bMiss[n]=0})
+    for(let k in fMiss) if(!item.f.includes(Number(k))) fMiss[k]++;
+    for(let k in bMiss) if(!item.b.includes(Number(k))) bMiss[k]++;
+  }
+  let fArr = Object.entries(fCnt).map(([n,c])=>({n:+n,c,miss:fMiss[n]})).sort((a,b)=>b.c-a.c);
+  let bArr = Object.entries(bCnt).map(([n,c])=>({n:+n,c,miss:bMiss[n]})).sort((a,b)=>b.c-a.c);
+  let hotF = fArr.slice(0,8);
+  let coldF = [...fArr].reverse().slice(0,8);
+  let hotB = bArr.slice(0,4);
+  let coldB = [...bArr].reverse().slice(0,4);
+
+  let html = `
+  <div class="stat-grid">
+    <div class="stat-card">
+      <div class="stat-title">🔥前区热号TOP8</div>
+      <div>${hotF.map(x=>`<span class="num-tag hot">${String(x.n).padStart(2,'0')}</span>`).join('')}</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-title">❄️前区冷号TOP8</div>
+      <div>${coldF.map(x=>`<span class="num-tag cold">${String(x.n).padStart(2,'0')}</span>`).join('')}</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-title">🔥后区热号TOP4</div>
+      <div>${hotB.map(x=>`<span class="num-tag hot">${String(x.n).padStart(2,'0')}</span>`).join('')}</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-title">❄️后区冷号TOP4</div>
+      <div>${coldB.map(x=>`<span class="num-tag cold">${String(x.n).padStart(2,'0')}</span>`).join('')}</div>
+    </div>
+  </div>
+  <div class="result-text">【前区｜号码｜次数｜遗漏】
+${fArr.map(x=>`${String(x.n).padStart(2,'0')} ｜ ${x.c}次 ｜ 遗漏${x.miss}`).join('\n')}
+
+【后区｜号码｜次数｜遗漏】
+${bArr.map(x=>`${String(x.n).padStart(2,'0')} ｜ ${x.c}次 ｜ 遗漏${x.miss}`).join('\n')}</div>
+  <div class="warn">温馨提示：历史走势仅作数据回看，彩票开奖完全随机，不存在可以预测的规律，请理性购彩。</div>
+  `;
+  document.getElementById('statBox').innerHTML = html;
+}
+
+function loadData(){
+  let txt = document.getElementById('dataIn').value.trim();
+  if(!txt){alert('请粘贴历史开奖号码');return}
+  dataList = parseData(txt);
+  if(dataList.length===0){alert('解析失败，检查号码格式！');return}
+  drawTable();
+  calcStat();
+}
+
+function clearAll(){
+  document.getElementById('dataIn').value='';
+  document.getElementById('statBox').innerHTML='';
+  document.getElementById('chartBox').innerHTML='';
+  document.getElementById('randShow').innerText='-- -- -- -- -- + -- --';
+  dataList=[];
+}
+
+function getTicket(){
+  let f=[];while(f.length<5){let r=Math.floor(Math.random()*35)+1;if(!f.includes(r))f.push(r)}
+  f.sort((a,b)=>a-b);
+  let b=[];while(b.length<2){let r=Math.floor(Math.random()*12)+1;if(!b.includes(r))b.push(r)}
+  b.sort((a,b)=>a-b);
+  return f.map(x=>String(x).padStart(2,'0')).join(' ')+" + "+b.map(x=>String(x).padStart(2,'0')).join(' ');
+}
+function singleRand(){
+  document.getElementById('randShow').innerText = getTicket();
+}
+// 生成三组，单独功能
+function gen3(){
+  let t1=getTicket();
+  let t2=getTicket();
+  let t3="03 07 08 16 24 + 06 09";
+  document.getElementById('statBox').innerHTML = `
+  <div class="result-text">===== 3组娱乐号码 =====
+① 第一组：${t1}
+② 第二组：${t2}
+③ 长期跟号：${t3}
+⚠️全部随机生成，不代表预测！</div>
+  <div class="warn">开奖无规律，仅供娱乐，理性购彩。</div>`;
+}
+</script>
+</body>
+</html>
