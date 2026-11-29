@@ -16,25 +16,30 @@ h2{font-size:17px;margin:0 0 14px;color:#75baff}
 button{border:0;border-radius:9px;padding:12px 16px;font-size:15px;color:#fff;font-weight:bold;cursor:pointer;margin:4px 2px}
 button.primary{background:#2563eb}
 button.secondary{background:#34445b}
-input,textarea{width:100%;padding:12px;background:#101827;border:1px solid #34445b;border-radius:9px;color:#fff;font-size:15px}
-textarea{min-height:95px}
+textarea{width:100%;padding:12px;background:#101827;border:1px solid #34445b;border-radius:9px;color:#fff;font-size:15px;min-height:120px}
 .ball{display:inline-flex;width:38px;height:38px;border-radius:50%;align-items:center;justify-content:center;margin:3px;font-weight:bold}
 .blue{background:#267bd2}
 .red{background:#dc2626}
+.green{background:#16a34a}
+.orange{background:#f97316}
+.item-line{margin:8px 0}
+.tip{color:#94a3b8;font-size:13px;margin:6px 0}
 </style>
 </head>
 <body>
 <header>
 <h1>大乐透 V8.0 研究系统</h1>
-<div class="sub">仅供娱乐统计，开奖完全随机，不代表预测</div>
+<div class="sub">仅供娱乐统计，开奖完全随机，不代表预测｜频次+遗漏+冷热号</div>
 </header>
 <main>
 <div class="card">
-<h2>号码录入</h2>
-<textarea id="numInput" placeholder="每行一期，格式示例：01 02 03 04 05 + 01 02"></textarea>
-<button class="primary" onclick="loadData()">导入数据</button>
+<h2>历史开奖数据区</h2>
+<div class="tip">格式：一行一期，01 02 03 04 05 + 01 02，旧期放上面、最新期放最后一行</div>
+<textarea id="numInput" placeholder="粘贴全部历史开奖号码..."></textarea>
+<button class="primary" onclick="loadData()">加载并统计</button>
 <button class="secondary" onclick="clearAll()">清空</button>
 </div>
+
 <div class="card">
 <h2>统计结果</h2>
 <div id="resultBox"></div>
@@ -44,7 +49,7 @@ textarea{min-height:95px}
 let list=[]
 function loadData(){
 const v=document.getElementById('numInput').value.trim()
-if(!v)return alert('请输入号码')
+if(!v)return alert('请粘贴开奖数据！')
 const rows=v.split('\n')
 list=[]
 for(let r of rows){
@@ -59,23 +64,68 @@ list.push({main:m,sub:s})
 }
 render()
 }
+
 function render(){
 const mapMain={},mapSub={}
+const missMain={},missSub={}
+//初始化前区01-35，后区01-12
+for(let i=1;i<=35;i++){
+const k=i.toString().padStart(2,'0')
+mapMain[k]=0
+missMain[k]=0
+}
+for(let i=1;i<=12;i++){
+const k=i.toString().padStart(2,'0')
+mapSub[k]=0
+missSub[k]=0
+}
+//逐期计算遗漏、频次
 list.forEach(it=>{
-it.main.forEach(x=>mapMain[x]=(mapMain[x]||0)+1)
-it.sub.forEach(x=>mapSub[x]=(mapSub[x]||0)+1)
+Object.keys(missMain).forEach(k=>missMain[k]++)
+Object.keys(missSub).forEach(k=>missSub[k]++)
+it.main.forEach(x=>{mapMain[x]++;missMain[x]=0})
+it.sub.forEach(x=>{mapSub[x]++;missSub[x]=0})
 })
-let html='<div>前区频次：</div><div style="margin:8px 0">'
-Object.entries(mapMain).sort((a,b)=>b[1]-a[1]).forEach(([k,v])=>{
-html+=`<span class="ball blue">${k}</span><span>(${v})</span>`
-})
-html+='</div><div>后区频次：</div><div style="margin:8px 0">'
-Object.entries(mapSub).sort((a,b)=>b[1]-a[1]).forEach(([k,v])=>{
-html+=`<span class="ball red">${k}</span><span>(${v})</span>`
+
+//冷热排序
+const sortMain=Object.entries(mapMain).sort((a,b)=>b[1]-a[1])
+const sortSub=Object.entries(mapSub).sort((a,b)=>b[1]-a[1])
+const hotMain=sortMain.slice(0,8)
+const coldMain=sortMain.slice(-8).reverse()
+const hotSub=sortSub.slice(0,4)
+const coldSub=sortSub.slice(-4).reverse()
+
+let html=''
+html+='<div class="item-line">🔵【前区｜开出次数｜当前遗漏】</div><div style="margin:8px 0">'
+sortMain.forEach(([k,v])=>{
+html+=`<span class="ball blue">${k}</span><span>(${v}次｜遗${missMain[k]}) </span>`
 })
 html+='</div>'
+
+html+='<div class="item-line">🔴【后区｜开出次数｜当前遗漏】</div><div style="margin:8px 0">'
+sortSub.forEach(([k,v])=>{
+html+=`<span class="ball red">${k}</span><span>(${v}次｜遗${missSub[k]}) </span>`
+})
+html+='</div>'
+
+html+='<hr style="border-color:#34445b;margin:16px 0">'
+html+='<div class="item-line">🟢前区热号TOP8</div><div style="margin:8px 0">'
+hotMain.forEach(([k,v])=>html+=`<span class="ball green">${k}</span>`)
+html+='</div>'
+html+='<div class="item-line">🟠前区冷号TOP8</div><div style="margin:8px 0">'
+coldMain.forEach(([k,v])=>html+=`<span class="ball orange">${k}</span>`)
+html+='</div>'
+
+html+='<div class="item-line">🟢后区热号TOP4</div><div style="margin:8px 0">'
+hotSub.forEach(([k,v])=>html+=`<span class="ball green">${k}</span>`)
+html+='</div>'
+html+='<div class="item-line">🟠后区冷号TOP4</div><div style="margin:8px 0">'
+coldSub.forEach(([k,v])=>html+=`<span class="ball orange">${k}</span>`)
+html+='</div>'
+
 document.getElementById('resultBox').innerHTML=html
 }
+
 function clearAll(){
 document.getElementById('numInput').value=''
 document.getElementById('resultBox').innerHTML=''
