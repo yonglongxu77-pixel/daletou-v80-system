@@ -3,169 +3,83 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>大乐透 V8.0</title>
+<title>大乐透 V8.0 研究系统</title>
 <style>
-*{margin:0;padding:0;box-sizing:border-box;font-family:system-ui,sans-serif}
-body{background:#142036;color:#fff;padding:16px}
-.header{text-align:left;margin-bottom:20px}
-.header h1{font-size:34px;font-weight:bold}
-.header p{color:#a9b8d2;margin-top:6px;font-size:16px}
-.box{background:#1c2c48;border-radius:20px;padding:20px;margin-bottom:16px}
-.box-title{font-size:22px;color:#63a8ff;margin-bottom:16px;font-weight:bold}
-.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-bottom:14px}
-.item-card{background:#15223b;border-radius:14px;text-align:center;padding:24px 8px}
-.item-num{font-size:32px;color:#63a8ff;font-weight:bold;margin-bottom:4px}
-.item-text{color:#b4c6e7;font-size:14px}
-.tip-text{color:#b4c6e7;font-size:14px;line-height:1.5}
-.desc{color:#b4c6e7;margin-bottom:12px;font-size:15px}
-textarea{width:100%;min-height:140px;background:#101a2e;border:1px solid #2a3f66;border-radius:12px;color:#fff;padding:14px;font-size:16px;outline:none}
-textarea::placeholder{color:#5c729c}
-.btn-group{display:flex;gap:12px;margin-top:14px}
-button{flex:1;padding:14px;border-radius:12px;border:none;font-size:17px;font-weight:bold}
-.btn-blue{background:#2178e8;color:white}
-.btn-gray{background:#334464;color:#d0d9e8}
-.status-tip{margin-top:10px;color:#b4c6e7;font-size:15px}
+*{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,sans-serif}
+body{background:#101827;color:#edf2f7;padding:16px}
+header{padding:24px 18px;background:linear-gradient(135deg,#2563eb,#7c3aed);border-radius:16px;margin-bottom:16px}
+h1{margin:0;font-size:25px;color:#fff}
+.sub{color:#a9c8e8;font-size:13px;margin-top:8px}
+main{padding:15px;max-width:650px;margin:auto}
+.card{background:#1b2738;border:1px solid #34445b;border-radius:14px;padding:18px;margin-bottom:14px}
+h2{font-size:17px;margin:0 0 14px;color:#75baff}
+button{border:0;border-radius:9px;padding:12px 16px;font-size:15px;color:#fff;font-weight:bold;cursor:pointer;margin:4px 2px}
+button.primary{background:#2563eb}
+button.secondary{background:#34445b}
+input,textarea{width:100%;padding:12px;background:#101827;border:1px solid #34445b;border-radius:9px;color:#fff;font-size:15px}
+textarea{min-height:95px}
+.ball{display:inline-flex;width:38px;height:38px;border-radius:50%;align-items:center;justify-content:center;margin:3px;font-weight:bold}
+.blue{background:#267bd2}
+.red{background:#dc2626}
 </style>
 </head>
 <body>
-<div class="header">
-  <h1>大乐透 V8.0</h1>
-  <p>智能统计 · 多模型研究 · 组合优化 · 历史回测</p>
+<header>
+<h1>大乐透 V8.0 研究系统</h1>
+<div class="sub">仅供娱乐统计，开奖完全随机，不代表预测</div>
+</header>
+<main>
+<div class="card">
+<h2>号码录入</h2>
+<textarea id="numInput" placeholder="每行一期，格式示例：01 02 03 04 05 + 01 02"></textarea>
+<button class="primary" onclick="loadData()">导入数据</button>
+<button class="secondary" onclick="clearAll()">清空</button>
 </div>
-
-<div class="box">
-  <div class="box-title">01 | 研究系统</div>
-  <div class="row3">
-    <div class="item-card">
-      <div class="item-num">35</div>
-      <div class="item-text">前区号码</div>
-    </div>
-    <div class="item-card">
-      <div class="item-num">12</div>
-      <div class="item-text">后区号码</div>
-    </div>
-    <div class="item-card">
-      <div class="item-num">5+2</div>
-      <div class="item-text">基本规则</div>
-    </div>
-  </div>
-  <div class="tip-text">本系统用于统计研究,不代表号码具有更高的客观中奖概率。</div>
+<div class="card">
+<h2>统计结果</h2>
+<div id="resultBox"></div>
 </div>
-
-<div class="box">
-  <div class="box-title">02 | 历史开奖数据</div>
-  <div class="desc">每行输入一期: 前区5个号码, 后区2个号码, 使用空格分隔。</div>
-  <textarea placeholder="例如: 03 08 15 22 31 02 09
-05 11 17 24 33 01 08"></textarea>
-  <div class="btn-group">
-    <button class="btn-blue" onclick="saveHistoryData()">保存历史数据</button>
-    <button class="btn-gray" onclick="clearAllData()">清空数据</button>
-  </div>
-  <div class="status-tip">尚未录入数据</div>
-</div>
-
-<div class="box">
-  <div class="box-title">03 | 号码频率统计</div>
-  <button class="btn-blue" style="width:auto;margin-top:8px" onclick="calcFrequency()">开始统计</button>
-</div>
-
-<div class="box">
-  <div class="box-title">04 | V8.0 综合选号</div>
-  <div class="desc">根据随机模拟、区间分布和号码组合规则生成研究样本。</div>
-</div>
-
+</main>
 <script>
-const STORAGE_KEY = "dlt_v8_records";
-
-function getRecords(){
-  let raw = localStorage.getItem(STORAGE_KEY);
-  if(!raw) return [];
-  return JSON.parse(raw);
+let list=[]
+function loadData(){
+const v=document.getElementById('numInput').value.trim()
+if(!v)return alert('请输入号码')
+const rows=v.split('\n')
+list=[]
+for(let r of rows){
+r=r.trim()
+if(!r)continue
+const [main,sub]=r.split('+')
+if(!main||!sub)continue
+const m=main.trim().split(/\s+/).filter(x=>x)
+const s=sub.trim().split(/\s+/).filter(x=>x)
+if(m.length!==5||s.length!==2)continue
+list.push({main:m,sub:s})
 }
-function saveRecords(list){
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+render()
 }
-function updateStatus(){
-  const list = getRecords();
-  let tipDom = document.querySelector(".status-tip");
-  if(list.length === 0){
-    tipDom.innerText = "尚未录入数据";
-  }else{
-    tipDom.innerText = `已录入 ${list.length} 期开奖数据`;
-  }
+function render(){
+const mapMain={},mapSub={}
+list.forEach(it=>{
+it.main.forEach(x=>mapMain[x]=(mapMain[x]||0)+1)
+it.sub.forEach(x=>mapSub[x]=(mapSub[x]||0)+1)
+})
+let html='<div>前区频次：</div><div style="margin:8px 0">'
+Object.entries(mapMain).sort((a,b)=>b[1]-a[1]).forEach(([k,v])=>{
+html+=`<span class="ball blue">${k}</span><span>(${v})</span>`
+})
+html+='</div><div>后区频次：</div><div style="margin:8px 0">'
+Object.entries(mapSub).sort((a,b)=>b[1]-a[1]).forEach(([k,v])=>{
+html+=`<span class="ball red">${k}</span><span>(${v})</span>`
+})
+html+='</div>'
+document.getElementById('resultBox').innerHTML=html
 }
-
-function saveHistoryData(){
-  const textarea = document.querySelector("textarea");
-  let content = textarea.value.trim();
-  if(!content){
-    alert("请输入开奖数据！一行一期，空格分隔7个数字");
-    return;
-  }
-  let lines = content.split("\n");
-  let newList = getRecords();
-  for(let line of lines){
-    line = line.trim();
-    if(!line) continue;
-    let nums = line.split(/\s+/).map(Number);
-    if(nums.length !==7){
-      alert(`本行格式错误：${line}，需要7个号码（前5+后2）`);
-      return;
-    }
-    let qian = nums.slice(0,5);
-    let hou = nums.slice(5,7);
-    let qOk = qian.every(x=>x>=1 && x<=35);
-    let hOk = hou.every(x=>x>=1 && x<=12);
-    if(!qOk || !hOk){
-      alert(`本行号码超出范围：${line}`);
-      return;
-    }
-    let exist = newList.some(item=>{
-      return JSON.stringify(item.q) === JSON.stringify(qian) && JSON.stringify(item.h) === JSON.stringify(hou)
-    })
-    if(!exist){
-      newList.push({q:qian, h:hou})
-    }
-  }
-  saveRecords(newList);
-  textarea.value = "";
-  updateStatus();
-  alert("✅数据保存成功！");
-}
-
-function clearAllData(){
-  if(!confirm("确定清空全部历史开奖数据？无法恢复！")) return;
-  saveRecords([]);
-  updateStatus();
-  alert("已清空");
-}
-
-function calcFrequency(){
-  const list = getRecords();
-  if(list.length === 0){
-    alert("没有历史数据，请先录入！");
-    return;
-  }
-  let qCount = Array(36).fill(0);
-  let hCount = Array(13).fill(0);
-  list.forEach(rec=>{
-    rec.q.forEach(n=>qCount[n]++);
-    rec.h.forEach(n=>hCount[n]++);
-  })
-  let resText = `===== 前区1-35 出现频次（共${list.length}期）=====\n`
-  for(let i=1;i<=35;i++){
-    resText += `${String(i).padStart(2,'0')}:${qCount[i]}次  `
-    if(i%7===0) resText += "\n"
-  }
-  resText += "\n\n===== 后区1-12 出现频次 =====\n"
-  for(let i=1;i<=12;i++){
-    resText += `${String(i).padStart(2,'0')}:${hCount[i]}次  `
-  }
-  alert(resText);
-}
-
-window.onload = function(){
-  updateStatus();
+function clearAll(){
+document.getElementById('numInput').value=''
+document.getElementById('resultBox').innerHTML=''
+list=[]
 }
 </script>
 </body>
