@@ -121,6 +121,77 @@
   .hot{background:rgba(59,130,246,.15);color:#93c5fd}
   .cold{background:rgba(239,68,68,.15);color:#fca5a5}
 
+  /* 饼状图统计区 */
+  .pie-grid{
+    display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px
+  }
+  .pie-card{
+    background:#151821;
+    border:1px solid var(--line);
+    border-radius:12px;
+    padding:12px;
+    text-align:center;
+  }
+  .pie-title{
+    font-size:12px;
+    color:#cfd6e4;
+    margin-bottom:8px;
+  }
+  .pie-wrap{
+    position:relative;
+    width:150px;
+    height:150px;
+    margin:0 auto 10px;
+  }
+  .pie-ring{
+    width:100%;
+    height:100%;
+    border-radius:50%;
+    background:conic-gradient(var(--hot-color) var(--hot-angle), var(--cold-color) 0);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    position:relative;
+  }
+  .pie-ring::before{
+    content:"";
+    position:absolute;
+    width:72%;
+    height:72%;
+    border-radius:50%;
+    background:#151821;
+  }
+  .pie-center{
+    position:relative;
+    z-index:2;
+    text-align:center;
+  }
+  .pie-center .big{
+    font-size:20px;
+    font-weight:bold;
+    color:#fff;
+  }
+  .pie-center .sub{
+    font-size:11px;
+    color:var(--muted);
+  }
+  .pie-legend{
+    display:flex;
+    justify-content:space-around;
+    font-size:12px;
+    margin-top:4px;
+  }
+  .legend-item{
+    display:flex;
+    align-items:center;
+    gap:5px;
+  }
+  .legend-dot{
+    width:10px;
+    height:10px;
+    border-radius:50%;
+  }
+
   .result-text{
     background:#151821;border:1px solid var(--line);border-radius:8px;padding:10px;margin-top:8px;
     white-space:pre-wrap;font-family:monospace;font-size:11px;line-height:1.5
@@ -130,7 +201,6 @@
     border:1px solid rgba(245,184,65,.2);font-size:11px;color:#ffd36e
   }
 
-  /* 已导入数据展示区：改成紧凑表格 */
   .data-list-panel{
     background:#151821;
     border:1px solid #3b82f640;
@@ -173,6 +243,7 @@
   @media (max-width:360px){
     .stat-grid{grid-template-columns:1fr}
     .random-wrap{flex-direction:column}
+    .pie-grid{grid-template-columns:1fr}
   }
 </style>
 </head>
@@ -221,7 +292,6 @@
     <button class="b-gray" onclick="exportData()">导出全部文本</button>
   </div>
 
-  <!-- 已导入数据展示区：表格样式 -->
   <div class="data-list-panel" id="dataListBox">
     <div class="data-list-empty">暂无开奖数据，请导入或录入</div>
   </div>
@@ -234,8 +304,50 @@
 </div>
 
 <div class="panel">
-  <h3>📊 冷热 & 遗漏统计</h3>
-  <div id="statBox"></div>
+  <h3>📊 冷热占比分析</h3>
+  <div class="tip">热号为出现次数相对较高号码，冷号为出现次数相对较低号码，仅作娱乐统计</div>
+
+  <div class="pie-grid">
+    <div class="pie-card">
+      <div class="pie-title">前区冷热占比</div>
+      <div class="pie-wrap">
+        <div class="pie-ring" id="frontPie" style="--hot-color:#3b82f6;--cold-color:#ef4444;--hot-angle:50%">
+          <div class="pie-center">
+            <div class="big" id="frontHotPercent">50%</div>
+            <div class="sub">热号占比</div>
+          </div>
+        </div>
+      </div>
+      <div class="pie-legend">
+        <div class="legend-item"><span class="legend-dot" style="background:#3b82f6"></span>热号</div>
+        <div class="legend-item"><span class="legend-dot" style="background:#ef4444"></span>冷号</div>
+      </div>
+    </div>
+
+    <div class="pie-card">
+      <div class="pie-title">后区冷热占比</div>
+      <div class="pie-wrap">
+        <div class="pie-ring" id="backPie" style="--hot-color:#22c55e;--cold-color:#f97316;--hot-angle:50%">
+          <div class="pie-center">
+            <div class="big" id="backHotPercent">50%</div>
+            <div class="sub">热号占比</div>
+          </div>
+        </div>
+      </div>
+      <div class="pie-legend">
+        <div class="legend-item"><span class="legend-dot" style="background:#22c55e"></span>热号</div>
+        <div class="legend-item"><span class="legend-dot" style="background:#f97316"></span>冷号</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="result-text" id="detailBox">【前区｜号码｜次数｜遗漏】
+— ｜ 0次 ｜ 遗漏0
+
+【后区｜号码｜次数｜遗漏】
+— ｜ 0次 ｜ 遗漏0</div>
+
+  <div class="warn">温馨提示：历史走势仅作数据回看，彩票开奖完全随机，不存在可以预测的规律，请理性购彩。</div>
 </div>
 
 <script>
@@ -253,6 +365,7 @@ function initLoad(){
   }
   renderAll();
   renderDataList();
+  renderCharts();
 }
 function saveLocal(){
   localStorage.setItem(STORAGE_KEY, JSON.stringify(dataList));
@@ -302,6 +415,7 @@ function clearLocal(){
   dataList = [];
   renderAll();
   renderDataList();
+  renderCharts();
   document.getElementById('randShow').innerText = '-- -- -- -- -- + -- --';
   document.getElementById('threeBox').innerHTML = '点击上方【生成三组号码】<br>2组正常参考，1组跟一个月';
 }
@@ -337,6 +451,7 @@ function batchImport(){
   saveLocal();
   renderAll();
   renderDataList();
+  renderCharts();
   alert(`成功追加 ${addCount} 条记录！原有数据保留`);
   document.getElementById('dataIn').value = '';
 }
@@ -373,6 +488,7 @@ function addOneRecord(){
   saveLocal();
   renderAll();
   renderDataList();
+  renderCharts();
   alert("✅ 已追加保存本期！");
   document.getElementById('period').value='';
   document.getElementById('f1').value='';
@@ -468,19 +584,43 @@ function calcStat(){
       <div class="stat-title">❄️后区冷号TOP4</div>
       <div>${coldB.map(x=>`<span class="num-tag cold">${String(x.n).padStart(2,'0')}</span>`).join('')}</div>
     </div>
-  </div>
-  <div class="result-text">【前区｜号码｜次数｜遗漏】
+  </div>`;
+
+  document.getElementById('detailBox').innerHTML = `【前区｜号码｜次数｜遗漏】
 ${fArr.map(x=>`${String(x.n).padStart(2,'0')} ｜ ${x.c}次 ｜ 遗漏${x.miss}`).join('\n')}
 
 【后区｜号码｜次数｜遗漏】
-${bArr.map(x=>`${String(x.n).padStart(2,'0')} ｜ ${x.c}次 ｜ 遗漏${x.miss}`).join('\n')}</div>
-  <div class="warn">温馨提示：历史走势仅作数据回看，彩票开奖完全随机，不存在可以预测的规律，请理性购彩。</div>`;
-  document.getElementById('statBox').innerHTML = html;
+${bArr.map(x=>`${String(x.n).padStart(2,'0')} ｜ ${x.c}次 ｜ 遗漏${x.miss}`).join('\n')}`;
+
+  return {fArr, bArr};
 }
 
 function renderAll(){
   drawTable();
   calcStat();
+}
+
+function renderCharts(){
+  const box = document.getElementById('statBox');
+
+  if(!dataList.length){
+    box.innerHTML = `<div style="padding:10px;color:#999">暂无数据，请导入或录入后查看冷热占比</div>`;
+    return;
+  }
+
+  const {fArr, bArr} = calcStat();
+
+  const fTotal = fArr.reduce((s,x)=>s+x.c,0);
+  const bTotal = bArr.reduce((s,x)=>s+x.c,0);
+  const fHotTotal = fArr.slice(0,8).reduce((s,x)=>s+x.c,0);
+  const bHotTotal = bArr.slice(0,4).reduce((s,x)=>s+x.c,0);
+  const fHotPercent = fTotal>0? Math.round(fHotTotal/fTotal*100) : 0;
+  const bHotPercent = bTotal>0? Math.round(bHotTotal/bTotal*100) : 0;
+
+  document.getElementById('frontPie').style.setProperty('--hot-angle', fHotPercent + '%');
+  document.getElementById('backPie').style.setProperty('--hot-angle', bHotPercent + '%');
+  document.getElementById('frontHotPercent').innerText = fHotPercent + '%';
+  document.getElementById('backHotPercent').innerText = bHotPercent + '%';
 }
 
 function getTicket(){
