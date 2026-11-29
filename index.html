@@ -65,44 +65,34 @@
   .b-orange{background:#f97316}
   .b-red{background:#dc2626}
 
-  /* 随机区 */
   .random-wrap{display:flex;gap:8px;align-items:center;margin-top:6px}
   .random-show{
     flex:1;background:#151821;border:1px solid #f9731660;
     border-radius:8px;padding:10px;text-align:center;font-size:15px;letter-spacing:1px;color:#ffb070
   }
-  /* 三组号码展示区 */
-  .group-show{
-    background:#151821;border:1px solid #16a34a55;
-    border-radius:8px;padding:12px;margin-top:6px;
-    font-size:15px;line-height:1.8;
-    color:#86efac;
-    white-space:pre-line;
-  }
 
-  /* 走势图 缩小精致版 */
   .table-wrap{
     overflow-x:auto;
     background:#151821;
     border-radius:8px;
-    padding:6px;
+    padding:4px;
   }
   table{border-collapse:collapse;min-width:max-content}
   td,th{
-    width:28px;height:26px;
+    width:24px;height:22px;
     border:1px solid var(--line);
     text-align:center;
-    font-size:11px;
+    font-size:10px;
   }
   th{background:#2c3140;color:#ccc;font-weight:normal}
   .ball{
     display:inline-block;
-    width:20px;height:20px;
+    width:16px;height:16px;
     border-radius:50%;
     color:#fff;
-    line-height:20px;
+    line-height:16px;
     font-weight:bold;
-    font-size:10px;
+    font-size:9px;
   }
   .ball-f{background:var(--blue)}
   .ball-b{background:var(--green)}
@@ -140,7 +130,6 @@
   <p>⚠️仅历史数据娱乐统计，开奖随机，不具备预测能力｜数据自动保存在本地，刷新不丢</p>
 </div>
 
-<!-- 单独：随机一注 -->
 <div class="panel">
   <h3>🎲 随机区（单注）</h3>
   <div class="random-wrap">
@@ -149,13 +138,6 @@
   </div>
 </div>
 
-<!-- 三组号码独立展示区 -->
-<div class="panel">
-  <h3>🎟️ 三组号码区</h3>
-  <div class="group-show" id="groupShow">点击下方【生成3组号码】按钮</div>
-</div>
-
-<!-- ✅ 手动录入单期窗口 -->
 <div class="panel">
   <h3>📝 手动录入单期开奖</h3>
   <div class="tip">格式：期号 + 前区5个 + 后区2个，自动追加保存，不会覆盖旧数据</div>
@@ -187,7 +169,7 @@
 </div>
 
 <div class="panel">
-  <h3>📈 号码走势图（精致缩小版）</h3>
+  <h3>📈 号码走势图（缩小精致版）</h3>
   <div class="tip">左侧号码，上方期号；蓝色球=前区，绿色球=后区，横向滑动</div>
   <div class="table-wrap" id="chartBox"></div>
 </div>
@@ -198,11 +180,9 @@
 </div>
 
 <script>
-// 本地存储key，数据永久保存在浏览器localStorage，刷新页面不丢失
 const STORAGE_KEY = "daletou_data_list";
 let dataList = [];
 
-// 初始化读取本地保存的数据
 function initLoad(){
   const saved = localStorage.getItem(STORAGE_KEY);
   if(saved){
@@ -214,21 +194,17 @@ function initLoad(){
   }
   renderAll();
 }
-// 保存到本地
 function saveLocal(){
   localStorage.setItem(STORAGE_KEY, JSON.stringify(dataList));
 }
-// 清空本地全部（单独按钮，防止误触）
 function clearLocal(){
   if(!confirm("确定要删除所有保存的历史开奖数据吗？删除后无法恢复！"))return;
   localStorage.removeItem(STORAGE_KEY);
   dataList = [];
   renderAll();
-  document.getElementById('groupShow').innerText = '点击下方【生成3组号码】按钮';
   document.getElementById('randShow').innerText = '-- -- -- -- -- + -- --';
 }
 
-// 单行文本解析
 function parseLine(line){
   line = line.trim();
   if(!line)return null;
@@ -248,7 +224,6 @@ function parseLine(line){
   return null;
 }
 
-// 批量追加导入（不覆盖原有数据）
 function batchImport(){
   let txt = document.getElementById('dataIn').value.trim();
   if(!txt) return alert("请粘贴号码");
@@ -267,7 +242,6 @@ function batchImport(){
   document.getElementById('dataIn').value = '';
 }
 
-// 手动录入单期，追加
 function addOneRecord(){
   const f = [
     Number(document.getElementById('f1').value),
@@ -280,14 +254,12 @@ function addOneRecord(){
     Number(document.getElementById('b1').value),
     Number(document.getElementById('b2').value),
   ];
-  //简单校验
   for(let n of f){
     if(isNaN(n) || n<1 || n>35) return alert("前区号码必须1-35");
   }
   for(let n of b){
     if(isNaN(n) || n<1 || n>12) return alert("后区号码必须1-12");
   }
-  //去重校验
   const fSet = new Set(f);
   const bSet = new Set(b);
   if(fSet.size!==5 || bSet.size!==2) return alert("号码不能重复！");
@@ -297,7 +269,6 @@ function addOneRecord(){
   saveLocal();
   renderAll();
   alert("✅ 已追加保存本期！");
-  //清空输入框
   document.getElementById('period').value='';
   document.getElementById('f1').value='';
   document.getElementById('f2').value='';
@@ -308,7 +279,6 @@ function addOneRecord(){
   document.getElementById('b2').value='';
 }
 
-//导出全部数据文本
 function exportData(){
   let out = '';
   for(let i of dataList){
@@ -320,7 +290,6 @@ function exportData(){
   alert("全部数据已复制到剪贴板！");
 }
 
-// 绘制表格走势
 function drawTable(){
   const box = document.getElementById('chartBox');
   if(!dataList.length){box.innerHTML='<div style="padding:10px;color:#999">暂无数据，请录入开奖记录</div>';return;}
@@ -329,8 +298,6 @@ function drawTable(){
     html += `<th>${i+1}</th>`;
   }
   html += '</tr></thead><tbody>';
-
-  //前区 1-35
   for(let n=1;n<=35;n++){
     html += `<tr><th>${String(n).padStart(2,'0')}</th>`;
     for(let col=0;col<dataList.length;col++){
@@ -343,9 +310,7 @@ function drawTable(){
     }
     html += '</tr>';
   }
-  //分割行
-  html += `<tr style="height:6px;background:#222"><td colspan="${dataList.length+1}"></td></tr>`;
-  //后区1-12
+  html += `<tr style="height:4px;background:#222"><td colspan="${dataList.length+1}"></td></tr>`;
   for(let n=1;n<=12;n++){
     html += `<tr><th>${String(n).padStart(2,'0')}</th>`;
     for(let col=0;col<dataList.length;col++){
@@ -362,7 +327,6 @@ function drawTable(){
   box.innerHTML = html;
 }
 
-//冷热遗漏
 function calcStat(){
   let fCnt={},fMiss={},bCnt={},bMiss={};
   for(let i=1;i<=35;i++){fCnt[i]=0;fMiss[i]=0}
@@ -424,18 +388,7 @@ function getTicket(){
 function singleRand(){
   document.getElementById('randShow').innerText = getTicket();
 }
-function gen3(){
-  let t1=getTicket();
-  let t2=getTicket();
-  let t3="03 07 08 16 24 + 06 09";
-  document.getElementById('groupShow').innerText =
-`① 第一组：${t1}
-② 第二组：${t2}
-③ 长期跟号：${t3}
-⚠️仅供娱乐，不代表预测！`;
-}
 
-//页面加载自动读取保存的数据
 initLoad();
 </script>
 </body>
