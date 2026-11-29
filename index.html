@@ -40,7 +40,7 @@
   .tip{font-size:11px;color:var(--muted);margin-bottom:6px}
 
   textarea{
-    width:100%;min-height:110px;
+    width:100%;min-height:90px;
     background:#151821;color:#fff;
     border:1px solid var(--line);border-radius:8px;
     padding:9px;font-size:12px;outline:none;resize:vertical;
@@ -64,11 +64,22 @@
   .b-green{background:#16a34a}
   .b-orange{background:#f97316}
   .b-red{background:#dc2626}
+  .b-purple{background:#9333ea}
 
   .random-wrap{display:flex;gap:8px;align-items:center;margin-top:6px}
   .random-show{
     flex:1;background:#151821;border:1px solid #f9731660;
     border-radius:8px;padding:10px;text-align:center;font-size:15px;letter-spacing:1px;color:#ffb070
+  }
+  .three-box{
+    background:#151821;
+    border:1px solid #9333ea60;
+    border-radius:8px;padding:10px;margin-top:8px;
+    line-height:1.8;
+    color:#d8b4fe;
+  }
+  .follow-one-month{
+    color:#fcd34d;
   }
 
   .table-wrap{
@@ -118,6 +129,47 @@
     margin-top:8px;padding:8px;border-radius:8px;background:rgba(245,184,65,.07);
     border:1px solid rgba(245,184,65,.2);font-size:11px;color:#ffd36e
   }
+
+  /* 已导入数据展示区：改成紧凑表格 */
+  .data-list-panel{
+    background:#151821;
+    border:1px solid #3b82f640;
+    border-radius:8px;
+    margin-top:10px;
+    max-height:240px;
+    overflow-y:auto;
+  }
+  .data-list-table{
+    width:100%;
+    border-collapse:collapse;
+    font-size:12px;
+  }
+  .data-list-table th,
+  .data-list-table td{
+    border-bottom:1px solid #222633;
+    padding:7px 6px;
+    text-align:left;
+    vertical-align:middle;
+  }
+  .data-list-table th{
+    position:sticky;
+    top:0;
+    background:#1c2030;
+    color:#cfd6e4;
+    font-weight:normal;
+    font-size:11px;
+    z-index:1;
+  }
+  .data-list-table .col-no{width:64px;color:#93c5fd}
+  .data-list-table .col-f{color:#e8ebf2}
+  .data-list-table .col-b{color:#86efac}
+  .data-list-empty{
+    padding:14px;
+    text-align:center;
+    color:#8890a4;
+    font-size:12px;
+  }
+
   @media (max-width:360px){
     .stat-grid{grid-template-columns:1fr}
     .random-wrap{flex-direction:column}
@@ -131,11 +183,13 @@
 </div>
 
 <div class="panel">
-  <h3>🎲 随机区（单注）</h3>
+  <h3>🎲 号码生成</h3>
   <div class="random-wrap">
     <div class="random-show" id="randShow">-- -- -- -- -- + -- --</div>
     <button class="b-orange" onclick="singleRand()">随机一注</button>
+    <button class="b-purple" onclick="createThreeGroup()">生成三组号码</button>
   </div>
+  <div class="three-box" id="threeBox">点击上方【生成三组号码】<br>2组正常参考，1组跟一个月</div>
 </div>
 
 <div class="panel">
@@ -159,12 +213,17 @@
 </div>
 
 <div class="panel">
-  <h3>📥 批量导入（粘贴多行）</h3>
+  <h3>📥 批量导入与历史记录</h3>
   <div class="tip">一行一期，示例：26043 | 01 02 03 04 05 | 01 02</div>
   <textarea id="dataIn"></textarea>
   <div class="btn-row">
     <button class="b-blue" onclick="batchImport()">批量追加导入</button>
     <button class="b-gray" onclick="exportData()">导出全部文本</button>
+  </div>
+
+  <!-- 已导入数据展示区：表格样式 -->
+  <div class="data-list-panel" id="dataListBox">
+    <div class="data-list-empty">暂无开奖数据，请导入或录入</div>
   </div>
 </div>
 
@@ -193,33 +252,72 @@ function initLoad(){
     }
   }
   renderAll();
+  renderDataList();
 }
 function saveLocal(){
   localStorage.setItem(STORAGE_KEY, JSON.stringify(dataList));
 }
+
+function renderDataList(){
+  const box = document.getElementById("dataListBox");
+
+  if(dataList.length === 0){
+    box.innerHTML = `<div class="data-list-empty">暂无开奖数据，请导入或录入</div>`;
+    return;
+  }
+
+  let html = `
+  <table class="data-list-table">
+    <thead>
+      <tr>
+        <th>期号</th>
+        <th>前区</th>
+        <th>后区</th>
+      </tr>
+    </thead>
+    <tbody>
+  `;
+
+  dataList.forEach(item=>{
+    const fStr = (item.f || []).map(x=>String(x).padStart(2,'0')).join(" ");
+    const bStr = (item.b || []).map(x=>String(x).padStart(2,'0')).join(" ");
+    const pid = item.pid || "-";
+
+    html += `
+      <tr>
+        <td class="col-no">${pid}</td>
+        <td class="col-f">${fStr}</td>
+        <td class="col-b">${bStr}</td>
+      </tr>
+    `;
+  });
+
+  html += `</tbody></table>`;
+  box.innerHTML = html;
+}
+
 function clearLocal(){
   if(!confirm("确定要删除所有保存的历史开奖数据吗？删除后无法恢复！"))return;
   localStorage.removeItem(STORAGE_KEY);
   dataList = [];
   renderAll();
+  renderDataList();
   document.getElementById('randShow').innerText = '-- -- -- -- -- + -- --';
+  document.getElementById('threeBox').innerHTML = '点击上方【生成三组号码】<br>2组正常参考，1组跟一个月';
 }
 
 function parseLine(line){
   line = line.trim();
   if(!line)return null;
-  let front,back;
+  let front,back,pid;
   if(line.indexOf('|')>-1){
     let p = line.split('|').map(x=>x.trim()).filter(x=>x);
+    pid = p[0];
     front = p[1].split(/\s+/).map(Number);
     back = p[2].split(/\s+/).map(Number);
-  }else if(line.indexOf('+')>-1){
-    let p = line.split('+');
-    front = p[0].trim().split(/\s+/).map(Number);
-    back = p[1].trim().split(/\s+/).map(Number);
   }
   if(front?.length===5 && back?.length===2){
-    return {f:front,b:back};
+    return {pid, f:front, b:back};
   }
   return null;
 }
@@ -238,11 +336,13 @@ function batchImport(){
   }
   saveLocal();
   renderAll();
+  renderDataList();
   alert(`成功追加 ${addCount} 条记录！原有数据保留`);
   document.getElementById('dataIn').value = '';
 }
 
 function addOneRecord(){
+  const pid = document.getElementById('period').value.trim();
   const f = [
     Number(document.getElementById('f1').value),
     Number(document.getElementById('f2').value),
@@ -254,6 +354,10 @@ function addOneRecord(){
     Number(document.getElementById('b1').value),
     Number(document.getElementById('b2').value),
   ];
+  if(!pid){
+    alert("请填写期号");
+    return;
+  }
   for(let n of f){
     if(isNaN(n) || n<1 || n>35) return alert("前区号码必须1-35");
   }
@@ -265,9 +369,10 @@ function addOneRecord(){
   if(fSet.size!==5 || bSet.size!==2) return alert("号码不能重复！");
   f.sort((a,b)=>a-b);
   b.sort((a,b)=>a-b);
-  dataList.push({f,b});
+  dataList.push({pid,f,b});
   saveLocal();
   renderAll();
+  renderDataList();
   alert("✅ 已追加保存本期！");
   document.getElementById('period').value='';
   document.getElementById('f1').value='';
@@ -284,7 +389,7 @@ function exportData(){
   for(let i of dataList){
     const fStr = i.f.map(x=>String(x).padStart(2,'0')).join(' ');
     const bStr = i.b.map(x=>String(x).padStart(2,'0')).join(' ');
-    out += `${fStr} | ${bStr}\n`;
+    out += `${i.pid} | ${fStr} | ${bStr}\n`;
   }
   navigator.clipboard.writeText(out);
   alert("全部数据已复制到剪贴板！");
@@ -295,7 +400,7 @@ function drawTable(){
   if(!dataList.length){box.innerHTML='<div style="padding:10px;color:#999">暂无数据，请录入开奖记录</div>';return;}
   let html='<table><thead><tr><th>号</th>';
   for(let i=0;i<dataList.length;i++){
-    html += `<th>${i+1}</th>`;
+    html += `<th>${dataList[i].pid}</th>`;
   }
   html += '</tr></thead><tbody>';
   for(let n=1;n<=35;n++){
@@ -387,6 +492,13 @@ function getTicket(){
 }
 function singleRand(){
   document.getElementById('randShow').innerText = getTicket();
+}
+function createThreeGroup(){
+  let g1 = getTicket();
+  let g2 = getTicket();
+  let g3 = getTicket();
+  let html = `1、${g1}（正常参考）<br>2、${g2}（正常参考）<br><span class="follow-one-month">3、${g3}（这一组跟一个月）</span>`;
+  document.getElementById('threeBox').innerHTML = html;
 }
 
 initLoad();
