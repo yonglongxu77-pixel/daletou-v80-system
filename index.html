@@ -1,0 +1,150 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101827">
+<title>大乐透 V8.0 研究系统</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101827;color:#edf2fa;font-family:Arial,"Microsoft YaHei",sans-serif}
+header{padding:24px 18px;background:linear-gradient(135deg,#163c65,#101827)}
+h1{margin:0;font-size:25px;color:#fff}
+.sub{color:#a9c8e8;font-size:13px;margin-top:8px}
+main{padding:15px;max-width:650px;margin:auto}
+.card{background:#1b2738;border:1px solid #34445b;border-radius:14px;padding:16px;margin-bottom:15px}
+h2{font-size:17px;margin:0 0 14px;color:#75baff}
+button{border:0;border-radius:9px;padding:12px 15px;background:#287bd1;color:white;font-size:15px;font-weight:bold;cursor:pointer;margin:4px 2px}
+button.secondary{background:#34445b}
+input,textarea{width:100%;padding:12px;background:#101827;color:white;border:1px solid #465872;border-radius:8px;font-size:15px;margin:5px 0}
+textarea{min-height:95px}
+.ball{display:inline-flex;width:38px;height:38px;border-radius:50%;align-items:center;justify-content:center;background:#d94a4a;color:white;font-weight:bold;margin:3px}
+.blue{background:#267bd2}
+.line{padding:10px 4px;border-bottom:1px solid #34445b}
+.stat{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.stat div{background:#101827;padding:12px;border-radius:9px;text-align:center}
+.num{font-size:22px;color:#7fc2ff;font-weight:bold}
+small{color:#aab8c9}
+footer{text-align:center;color:#8493a8;padding:20px;font-size:12px}
+</style>
+</head>
+<body>
+<header>
+<h1>大乐透 V8.0</h1>
+<div class="sub">智能统计 · 多模型研究 · 组合优化 · 历史回测</div>
+</header>
+<main>
+<div class="card">
+<h2>01｜研究系统</h2>
+<div class="stat">
+<div><div class="num">35</div><small>前区号码</small></div>
+<div><div class="num">12</div><small>后区号码</small></div>
+<div><div class="num">5+2</div><small>基本规则</small></div>
+</div>
+<p><small>本系统用于统计研究，不代表号码具有更高的客观中奖概率。</small></p>
+</div>
+
+<div class="card">
+<h2>02｜历史开奖数据</h2>
+<p><small>每行输入一期：前区5个号码，后区2个号码，使用空格分隔。</small></p>
+<textarea id="history" placeholder="例如：03 08 15 22 31 02 09&#10;05 11 17 24 33 01 08"></textarea>
+<button onclick="saveData()">保存历史数据</button>
+<button class="secondary" onclick="clearData()">清空数据</button>
+<div id="dataInfo">尚未录入数据</div>
+</div>
+
+<div class="card">
+<h2>03｜号码频率统计</h2>
+<button onclick="statistics()">开始统计</button>
+<div id="stats"></div>
+</div>
+
+<div class="card">
+<h2>04｜V8.0 综合选号</h2>
+<p><small>根据随机模拟、区间分布和号码组合规则生成研究样本。</small></p>
+<label>生成注数</label>
+<input id="count" type="number" value="5" min="1" max="30">
+<button onclick="generate()">开始生成号码</button>
+<div id="results"></div>
+</div>
+
+<div class="card">
+<h2>05｜历史数据回测</h2>
+<button onclick="backtest()">开始回测</button>
+<div id="backtest"></div>
+</div>
+
+<div class="card">
+<h2>06｜系统说明</h2>
+<p>研究模块：</p>
+<p>① 历史频率分析</p>
+<p>② 热号与冷号观察</p>
+<p>③ 贝叶斯平滑统计</p>
+<p>④ 马尔可夫相邻期分析（待扩展）</p>
+<p>⑤ 蒙特卡洛随机模拟</p>
+<p>⑥ 组合区间优化</p>
+<p>⑦ 历史滚动回测</p>
+<p><small>各模块逐步完善。当前版本不代表已经完成全部模型，也不能保证中奖。</small></p>
+</div>
+</main>
+<footer>大乐透 V8.0 · Android Research System</footer>
+<script>
+let draws=[];
+const $=id=>document.getElementById(id);
+function parse(){
+ return $('history').value.trim().split(/\n+/).filter(Boolean).map(line=>{
+  let a=line.trim().split(/[\s,，]+/).map(Number);
+  if(a.length!==7||a.some(n=>!Number.isInteger(n)))return null;
+  let f=a.slice(0,5),b=a.slice(5);
+  if(f.some(n=>n<1||n>35)||b.some(n=>n<1||n>12))return null;
+  if(new Set(f).size!==5||new Set(b).size!==2)return null;
+  return {f,b};
+ }).filter(Boolean);
+}
+function saveData(){
+ draws=parse();
+ localStorage.setItem('daletouHistory',$('history').value);
+ $('dataInfo').textContent='有效开奖数据：'+draws.length+'期';
+ alert('数据已保存！');
+}
+function clearData(){
+ if(confirm('确定清空历史数据吗？')){
+ $('history').value='';draws=[];
+ localStorage.removeItem('daletouHistory');
+ $('dataInfo').textContent='尚未录入数据';
+ $('stats').innerHTML='';
+ }
+}
+function frequency(arr,max){
+ let c=Array(max+1).fill(0);
+ arr.forEach(d=>d.forEach(n=>c[n]++));
+ return c;
+}
+function statistics(){
+ draws=parse();
+ if(!draws.length){alert('请先录入有效开奖数据');return}
+ let f=frequency(draws.map(d=>d.f),35);
+ let b=frequency(draws.map(d=>d.b),12);
+ let show=(c,max)=>Array.from({length:max},(_,i)=>i+1)
+ .sort((x,y)=>c[y]-c[x])
+ .map(n=>'<span class="ball '+(max===12?'blue':'')+'">'+String(n).padStart(2,'0')+'</span> '+c[n]+'次')
+ .join(' ');
+ $('stats').innerHTML='<p>前区频率排名</p>'+show(f,35)+'<p>后区频率排名</p>'+show(b,12);
+}
+function randomInt(n){return Math.floor(Math.random()*n)+1}
+function pick(max,num){
+ let a=Array.from({length:max},(_,i)=>i+1);
+ for(let i=a.length-1;i>0;i--){
+  let j=Math.floor(Math.random()*(i+1));
+  [a[i],a[j]]=[a[j],a[i]];
+ }
+ return a.slice(0,num).sort((x,y)=>x-y);
+}
+function generate(){
+ let count=Math.max(1,Math.min(30,Number($('count').value)||5));
+ let html='';
+ for(let i=0;i<count;i++){
+  let f=pick(35,5),b=pick(12,2);
+  html+='<div class="line"><b>第'+(i+1)+'组</b><br>'+
+  f.map(n=>'<span class="ball">'+
