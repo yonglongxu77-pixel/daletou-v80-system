@@ -12,7 +12,6 @@
     --line:#333847;
     --blue:#3b82f6;
     --green:#22c55e;
-    --red:#ef4444;
     --text:#e8ebf2;
     --muted:#949ba8;
   }
@@ -23,94 +22,111 @@
   .header{
     background:#1f2433;
     border:1px solid var(--line);
-    border-radius:16px;
-    padding:16px;
-    margin-bottom:12px;
+    border-radius:14px;
+    padding:14px;
+    margin-bottom:10px;
   }
-  .header h1{font-size:20px;margin-bottom:4px;color:#fff}
-  .header p{font-size:12px;color:var(--muted)}
+  .header h1{font-size:18px;margin-bottom:3px;color:#fff}
+  .header p{font-size:11px;color:var(--muted)}
 
   .panel{
     background:var(--panel);
     border:1px solid var(--line);
-    border-radius:16px;
-    padding:14px;
-    margin-bottom:12px;
+    border-radius:14px;
+    padding:12px;
+    margin-bottom:10px;
   }
-  .panel h3{font-size:16px;margin-bottom:10px;color:#fff;display:flex;align-items:center;gap:6px}
-  .tip{font-size:12px;color:var(--muted);margin-bottom:8px}
+  .panel h3{font-size:15px;margin-bottom:8px;color:#fff;display:flex;align-items:center;gap:5px}
+  .tip{font-size:11px;color:var(--muted);margin-bottom:6px}
 
   textarea{
-    width:100%;min-height:130px;
+    width:100%;min-height:110px;
     background:#151821;color:#fff;
-    border:1px solid var(--line);border-radius:10px;
-    padding:10px;font-size:13px;outline:none;resize:vertical;
+    border:1px solid var(--line);border-radius:8px;
+    padding:9px;font-size:12px;outline:none;resize:vertical;
     font-family:monospace;
   }
-  .btn-row{display:flex;gap:8px;margin-top:12px}
+  .input-row{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0;align-items:center}
+  .input-row input{
+    padding:8px;border-radius:8px;border:1px solid var(--line);
+    background:#151821;color:#fff;text-align:center;font-size:13px
+  }
+  .period-input{width:70px}
+  .num-input{width:44px}
+
+  .btn-row{display:flex;gap:7px;margin-top:10px;flex-wrap:wrap}
   button{
-    flex:1;padding:11px;border:none;border-radius:10px;
-    font-size:14px;font-weight:bold;color:#fff;cursor:pointer
+    padding:10px;border:none;border-radius:8px;
+    font-size:13px;font-weight:bold;color:#fff;cursor:pointer
   }
   .b-blue{background:#2563eb}
   .b-gray{background:#444959}
   .b-green{background:#16a34a}
   .b-orange{background:#f97316}
+  .b-red{background:#dc2626}
 
   /* 随机区 */
-  .random-wrap{display:flex;gap:10px;align-items:center;margin-top:8px}
+  .random-wrap{display:flex;gap:8px;align-items:center;margin-top:6px}
   .random-show{
     flex:1;background:#151821;border:1px solid #f9731660;
-    border-radius:10px;padding:12px;text-align:center;font-size:17px;letter-spacing:1px;color:#ffb070
+    border-radius:8px;padding:10px;text-align:center;font-size:15px;letter-spacing:1px;color:#ffb070
+  }
+  /* 三组号码展示区 */
+  .group-show{
+    background:#151821;border:1px solid #16a34a55;
+    border-radius:8px;padding:12px;margin-top:6px;
+    font-size:15px;line-height:1.8;
+    color:#86efac;
+    white-space:pre-line;
   }
 
-  /* 表格走势核心 */
+  /* 走势图 缩小精致版 */
   .table-wrap{
     overflow-x:auto;
     background:#151821;
-    border-radius:10px;
-    padding:8px;
+    border-radius:8px;
+    padding:6px;
   }
   table{border-collapse:collapse;min-width:max-content}
   td,th{
-    width:36px;height:34px;
+    width:28px;height:26px;
     border:1px solid var(--line);
     text-align:center;
-    font-size:13px;
-    position:relative;
+    font-size:11px;
   }
   th{background:#2c3140;color:#ccc;font-weight:normal}
   .ball{
     display:inline-block;
-    width:26px;height:26px;
+    width:20px;height:20px;
     border-radius:50%;
     color:#fff;
-    line-height:26px;
+    line-height:20px;
     font-weight:bold;
+    font-size:10px;
   }
   .ball-f{background:var(--blue)}
   .ball-b{background:var(--green)}
 
   .stat-grid{
-    display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px
+    display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:8px
   }
   .stat-card{
-    background:#151821;border:1px solid var(--line);border-radius:10px;padding:10px
+    background:#151821;border:1px solid var(--line);border-radius:8px;padding:9px
   }
-  .stat-title{font-size:12px;color:var(--muted);margin-bottom:6px}
+  .stat-title{font-size:11px;color:var(--muted);margin-bottom:5px}
   .num-tag{
-    display:inline-block;padding:4px 6px;margin:2px;border-radius:6px;font-size:13px;font-weight:bold
+    display:inline-block;padding:3px 5px;margin:2px;border-radius:5px;font-size:11px;font-weight:bold
   }
   .hot{background:rgba(59,130,246,.15);color:#93c5fd}
   .cold{background:rgba(239,68,68,.15);color:#fca5a5}
 
   .result-text{
-    background:#151821;border:1px solid var(--line);border-radius:10px;padding:12px;margin-top:10px;
-    white-space:pre-wrap;font-family:monospace;font-size:12px;line-height:1.6
+    background:#151821;border:1px solid var(--line);border-radius:8px;padding:10px;margin-top:8px;
+    white-space:pre-wrap;font-family:monospace;font-size:11px;line-height:1.5
   }
   .warn{
-    margin-top:10px;padding:10px;border-radius:10px;background:rgba(245,184,65,.07);
-    border:1px solid rgba(245,184,65,.2);font-size:12px;color:#ffd36e
+    margin-top:8px;padding:8px;border-radius:8px;background:rgba(245,184,65,.07);
+    border:1px solid rgba(245,184,65,.2);font-size:11px;color:#ffd36e
   }
   @media (max-width:360px){
     .stat-grid{grid-template-columns:1fr}
@@ -121,31 +137,58 @@
 <body>
 <div class="header">
   <h1>大乐透 V8.0 研究系统</h1>
-  <p>⚠️仅历史数据娱乐统计，开奖随机，不具备预测能力</p>
+  <p>⚠️仅历史数据娱乐统计，开奖随机，不具备预测能力｜数据自动保存在本地，刷新不丢</p>
 </div>
 
+<!-- 单独：随机一注 -->
 <div class="panel">
-  <h3>🎲 随机区</h3>
+  <h3>🎲 随机区（单注）</h3>
   <div class="random-wrap">
     <div class="random-show" id="randShow">-- -- -- -- -- + -- --</div>
     <button class="b-orange" onclick="singleRand()">随机一注</button>
   </div>
 </div>
 
+<!-- 三组号码独立展示区 -->
 <div class="panel">
-  <h3>📥 历史数据录入</h3>
-  <div class="tip">一行一期，示例：26043 | 01 02 03 04 05 | 01 02  或者 01 02 03 04 05 + 01 02</div>
-  <textarea id="dataIn"></textarea>
+  <h3>🎟️ 三组号码区</h3>
+  <div class="group-show" id="groupShow">点击下方【生成3组号码】按钮</div>
+</div>
+
+<!-- ✅ 手动录入单期窗口 -->
+<div class="panel">
+  <h3>📝 手动录入单期开奖</h3>
+  <div class="tip">格式：期号 + 前区5个 + 后区2个，自动追加保存，不会覆盖旧数据</div>
+  <div class="input-row">
+    <input class="period-input" id="period" placeholder="期号">
+    <input class="num-input" id="f1" placeholder="前1">
+    <input class="num-input" id="f2" placeholder="前2">
+    <input class="num-input" id="f3" placeholder="前3">
+    <input class="num-input" id="f4" placeholder="前4">
+    <input class="num-input" id="f5" placeholder="前5">
+    <input class="num-input" id="b1" placeholder="后1">
+    <input class="num-input" id="b2" placeholder="后2">
+  </div>
   <div class="btn-row">
-    <button class="b-blue" onclick="loadData()">加载走势+统计</button>
-    <button class="b-gray" onclick="clearAll()">清空全部</button>
-    <button class="b-green" onclick="gen3()">生成3组号码</button>
+    <button class="b-green" onclick="addOneRecord()">追加这期数据</button>
+    <button class="b-blue" onclick="renderAll()">刷新走势统计</button>
+    <button class="b-red" onclick="clearLocal()">⚠️清空全部数据（谨慎！）</button>
   </div>
 </div>
 
 <div class="panel">
-  <h3>📈 号码走势图（表格版）</h3>
-  <div class="tip">左侧号码，上方期号；蓝色球=前区，绿色球=后区，向右滑动查看更多期</div>
+  <h3>📥 批量导入（粘贴多行）</h3>
+  <div class="tip">一行一期，示例：26043 | 01 02 03 04 05 | 01 02</div>
+  <textarea id="dataIn"></textarea>
+  <div class="btn-row">
+    <button class="b-blue" onclick="batchImport()">批量追加导入</button>
+    <button class="b-gray" onclick="exportData()">导出全部文本</button>
+  </div>
+</div>
+
+<div class="panel">
+  <h3>📈 号码走势图（精致缩小版）</h3>
+  <div class="tip">左侧号码，上方期号；蓝色球=前区，绿色球=后区，横向滑动</div>
   <div class="table-wrap" id="chartBox"></div>
 </div>
 
@@ -155,39 +198,135 @@
 </div>
 
 <script>
+// 本地存储key，数据永久保存在浏览器localStorage，刷新页面不丢失
+const STORAGE_KEY = "daletou_data_list";
 let dataList = [];
 
-// 解析数据
-function parseData(txt){
-  const lines = txt.split('\n').filter(t=>t.trim());
-  const out = [];
-  for(let line of lines){
-    line = line.trim();
-    let front,back;
-    if(line.indexOf('|')>-1){
-      let p = line.split('|').map(x=>x.trim()).filter(x=>x);
-      front = p[1].split(/\s+/).map(Number);
-      back = p[2].split(/\s+/).map(Number);
-    }else if(line.indexOf('+')>-1){
-      let p = line.split('+');
-      front = p[0].trim().split(/\s+/).map(Number);
-      back = p[1].trim().split(/\s+/).map(Number);
-    }
-    if(front?.length===5 && back?.length===2){
-      out.push({f:front,b:back});
+// 初始化读取本地保存的数据
+function initLoad(){
+  const saved = localStorage.getItem(STORAGE_KEY);
+  if(saved){
+    try{
+      dataList = JSON.parse(saved);
+    }catch(e){
+      dataList = [];
     }
   }
-  return out;
+  renderAll();
+}
+// 保存到本地
+function saveLocal(){
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(dataList));
+}
+// 清空本地全部（单独按钮，防止误触）
+function clearLocal(){
+  if(!confirm("确定要删除所有保存的历史开奖数据吗？删除后无法恢复！"))return;
+  localStorage.removeItem(STORAGE_KEY);
+  dataList = [];
+  renderAll();
+  document.getElementById('groupShow').innerText = '点击下方【生成3组号码】按钮';
+  document.getElementById('randShow').innerText = '-- -- -- -- -- + -- --';
 }
 
-// 绘制表格走势（替换canvas）
+// 单行文本解析
+function parseLine(line){
+  line = line.trim();
+  if(!line)return null;
+  let front,back;
+  if(line.indexOf('|')>-1){
+    let p = line.split('|').map(x=>x.trim()).filter(x=>x);
+    front = p[1].split(/\s+/).map(Number);
+    back = p[2].split(/\s+/).map(Number);
+  }else if(line.indexOf('+')>-1){
+    let p = line.split('+');
+    front = p[0].trim().split(/\s+/).map(Number);
+    back = p[1].trim().split(/\s+/).map(Number);
+  }
+  if(front?.length===5 && back?.length===2){
+    return {f:front,b:back};
+  }
+  return null;
+}
+
+// 批量追加导入（不覆盖原有数据）
+function batchImport(){
+  let txt = document.getElementById('dataIn').value.trim();
+  if(!txt) return alert("请粘贴号码");
+  const lines = txt.split('\n').filter(t=>t.trim());
+  let addCount = 0;
+  for(let line of lines){
+    const item = parseLine(line);
+    if(item){
+      dataList.push(item);
+      addCount++;
+    }
+  }
+  saveLocal();
+  renderAll();
+  alert(`成功追加 ${addCount} 条记录！原有数据保留`);
+  document.getElementById('dataIn').value = '';
+}
+
+// 手动录入单期，追加
+function addOneRecord(){
+  const f = [
+    Number(document.getElementById('f1').value),
+    Number(document.getElementById('f2').value),
+    Number(document.getElementById('f3').value),
+    Number(document.getElementById('f4').value),
+    Number(document.getElementById('f5').value),
+  ];
+  const b = [
+    Number(document.getElementById('b1').value),
+    Number(document.getElementById('b2').value),
+  ];
+  //简单校验
+  for(let n of f){
+    if(isNaN(n) || n<1 || n>35) return alert("前区号码必须1-35");
+  }
+  for(let n of b){
+    if(isNaN(n) || n<1 || n>12) return alert("后区号码必须1-12");
+  }
+  //去重校验
+  const fSet = new Set(f);
+  const bSet = new Set(b);
+  if(fSet.size!==5 || bSet.size!==2) return alert("号码不能重复！");
+  f.sort((a,b)=>a-b);
+  b.sort((a,b)=>a-b);
+  dataList.push({f,b});
+  saveLocal();
+  renderAll();
+  alert("✅ 已追加保存本期！");
+  //清空输入框
+  document.getElementById('period').value='';
+  document.getElementById('f1').value='';
+  document.getElementById('f2').value='';
+  document.getElementById('f3').value='';
+  document.getElementById('f4').value='';
+  document.getElementById('f5').value='';
+  document.getElementById('b1').value='';
+  document.getElementById('b2').value='';
+}
+
+//导出全部数据文本
+function exportData(){
+  let out = '';
+  for(let i of dataList){
+    const fStr = i.f.map(x=>String(x).padStart(2,'0')).join(' ');
+    const bStr = i.b.map(x=>String(x).padStart(2,'0')).join(' ');
+    out += `${fStr} | ${bStr}\n`;
+  }
+  navigator.clipboard.writeText(out);
+  alert("全部数据已复制到剪贴板！");
+}
+
+// 绘制表格走势
 function drawTable(){
   const box = document.getElementById('chartBox');
-  if(!dataList.length){box.innerHTML='';return;}
-  let html='<table><thead><tr><th>号码</th>';
-  //表头期号
+  if(!dataList.length){box.innerHTML='<div style="padding:10px;color:#999">暂无数据，请录入开奖记录</div>';return;}
+  let html='<table><thead><tr><th>号</th>';
   for(let i=0;i<dataList.length;i++){
-    html += `<th>${i+1}期</th>`;
+    html += `<th>${i+1}</th>`;
   }
   html += '</tr></thead><tbody>';
 
@@ -205,7 +344,7 @@ function drawTable(){
     html += '</tr>';
   }
   //分割行
-  html += `<tr style="height:8px;background:#222"><td colspan="${dataList.length+1}"></td></tr>`;
+  html += `<tr style="height:6px;background:#222"><td colspan="${dataList.length+1}"></td></tr>`;
   //后区1-12
   for(let n=1;n<=12;n++){
     html += `<tr><th>${String(n).padStart(2,'0')}</th>`;
@@ -266,26 +405,13 @@ ${fArr.map(x=>`${String(x.n).padStart(2,'0')} ｜ ${x.c}次 ｜ 遗漏${x.miss}`
 
 【后区｜号码｜次数｜遗漏】
 ${bArr.map(x=>`${String(x.n).padStart(2,'0')} ｜ ${x.c}次 ｜ 遗漏${x.miss}`).join('\n')}</div>
-  <div class="warn">温馨提示：历史走势仅作数据回看，彩票开奖完全随机，不存在可以预测的规律，请理性购彩。</div>
-  `;
+  <div class="warn">温馨提示：历史走势仅作数据回看，彩票开奖完全随机，不存在可以预测的规律，请理性购彩。</div>`;
   document.getElementById('statBox').innerHTML = html;
 }
 
-function loadData(){
-  let txt = document.getElementById('dataIn').value.trim();
-  if(!txt){alert('请粘贴历史开奖号码');return}
-  dataList = parseData(txt);
-  if(dataList.length===0){alert('解析失败，检查号码格式！');return}
+function renderAll(){
   drawTable();
   calcStat();
-}
-
-function clearAll(){
-  document.getElementById('dataIn').value='';
-  document.getElementById('statBox').innerHTML='';
-  document.getElementById('chartBox').innerHTML='';
-  document.getElementById('randShow').innerText='-- -- -- -- -- + -- --';
-  dataList=[];
 }
 
 function getTicket(){
@@ -298,19 +424,19 @@ function getTicket(){
 function singleRand(){
   document.getElementById('randShow').innerText = getTicket();
 }
-// 生成三组，单独功能
 function gen3(){
   let t1=getTicket();
   let t2=getTicket();
   let t3="03 07 08 16 24 + 06 09";
-  document.getElementById('statBox').innerHTML = `
-  <div class="result-text">===== 3组娱乐号码 =====
-① 第一组：${t1}
+  document.getElementById('groupShow').innerText =
+`① 第一组：${t1}
 ② 第二组：${t2}
 ③ 长期跟号：${t3}
-⚠️全部随机生成，不代表预测！</div>
-  <div class="warn">开奖无规律，仅供娱乐，理性购彩。</div>`;
+⚠️仅供娱乐，不代表预测！`;
 }
+
+//页面加载自动读取保存的数据
+initLoad();
 </script>
 </body>
 </html>
