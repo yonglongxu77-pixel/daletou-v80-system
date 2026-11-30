@@ -223,6 +223,8 @@
     <button class="b-teal" onclick="fetchLatestDraw()">一键拉取最新开奖</button>
     <button class="b-green" onclick="addOneRecord()">追加这期数据</button>
     <button class="b-blue" onclick="renderAll()">刷新走势统计</button>
+    <!-- ✅新增开始分析按钮 -->
+    <button class="b-blue" onclick="runAnalyse()">开始分析</button>
     <button class="b-red" onclick="clearLocal()">⚠️清空全部数据（谨慎！）</button>
   </div>
 </div>
@@ -248,7 +250,7 @@
 </div>
 
 <div class="panel">
-  <h3>📊 冷热号码统计</h3>
+  <h3>📊 号码冷热统计</h3>
   <div class="tip">热号：出现频次高；冷号：长期遗漏，仅作娱乐统计</div>
   <div class="hotcold-text" id="hotColdText">
     加载统计中...
@@ -548,6 +550,11 @@ function calcStat(){
 function renderAll(){
   drawTable();
   calcStat();
+}
+// ✅新增：开始分析函数
+function runAnalyse(){
+  renderAll();
+  alert("✅ 分析完成，已更新走势图和冷热统计！");
 }
 
 // ========== 已经加上代理跨域版本 ==========
