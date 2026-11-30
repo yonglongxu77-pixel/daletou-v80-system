@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
-<title>大乐透 V8.0 研究系统</title>
+<title>大乐透 V8.1 研究系统</title>
 <style>
   :root{
     --bg:#121419;
@@ -65,6 +65,7 @@
   .b-orange{background:#f97316}
   .b-red{background:#dc2626}
   .b-purple{background:#9333ea}
+  .b-teal{background:#0d9488}
 
   .random-wrap{display:flex;gap:8px;align-items:center;margin-top:6px}
   .random-show{
@@ -88,12 +89,12 @@
     border-radius:8px;
     padding:4px;
   }
-  table{border-collapse:collapse;min-width:max-content}
+  table{border-collapse:collapse;width:100%}
   td,th{
-    width:24px;height:22px;
     border:1px solid var(--line);
     text-align:center;
-    font-size:10px;
+    font-size:12px;
+    padding:6px 4px;
   }
   th{background:#2c3140;color:#ccc;font-weight:normal}
   .ball{
@@ -121,83 +122,19 @@
   .hot{background:rgba(59,130,246,.15);color:#93c5fd}
   .cold{background:rgba(239,68,68,.15);color:#fca5a5}
 
-  /* 饼状图统计区 */
-  .pie-grid{
-    display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px
+  /* 生成号码表格 */
+  .ticket-table-wrap{
+    margin-top:12px;
   }
-  .pie-card{
-    background:#151821;
-    border:1px solid var(--line);
-    border-radius:12px;
-    padding:12px;
-    text-align:center;
+  .ticket-table td{
+    font-size:13px;
   }
-  .pie-title{
-    font-size:12px;
-    color:#cfd6e4;
-    margin-bottom:8px;
-  }
-  .pie-wrap{
-    position:relative;
-    width:150px;
-    height:150px;
-    margin:0 auto 10px;
-  }
-  .pie-ring{
-    width:100%;
-    height:100%;
-    border-radius:50%;
-    background:conic-gradient(var(--hot-color) var(--hot-angle), var(--cold-color) 0);
-    display:flex;
-    align-items:center;
-    justify-content:center;
-    position:relative;
-  }
-  .pie-ring::before{
-    content:"";
-    position:absolute;
-    width:72%;
-    height:72%;
-    border-radius:50%;
-    background:#151821;
-  }
-  .pie-center{
-    position:relative;
-    z-index:2;
-    text-align:center;
-  }
-  .pie-center .big{
-    font-size:20px;
-    font-weight:bold;
-    color:#fff;
-  }
-  .pie-center .sub{
-    font-size:11px;
-    color:var(--muted);
-  }
-  .pie-legend{
-    display:flex;
-    justify-content:space-around;
-    font-size:12px;
-    margin-top:4px;
-  }
-  .legend-item{
-    display:flex;
-    align-items:center;
-    gap:5px;
-  }
-  .legend-dot{
-    width:10px;
-    height:10px;
-    border-radius:50%;
-  }
+  .ticket-tag1{color:#93c5fd}
+  .ticket-tag2{color:#86efac}
+  .follow-tag{color:#fcd34d}
 
-  .result-text{
-    background:#151821;border:1px solid var(--line);border-radius:8px;padding:10px;margin-top:8px;
-    white-space:pre-wrap;font-family:monospace;font-size:11px;line-height:1.5
-  }
   .warn{
-    margin-top:8px;padding:8px;border-radius:8px;background:rgba(245,184,65,.07);
+    margin-top:12px;padding:8px;border-radius:8px;background:rgba(245,184,65,.07);
     border:1px solid rgba(245,184,65,.2);font-size:11px;color:#ffd36e
   }
 
@@ -239,18 +176,24 @@
     color:#8890a4;
     font-size:12px;
   }
-
+  .hotcold-text{
+    line-height:1.7;
+    padding:8px;
+    background:#151821;
+    border-radius:8px;
+    border:1px solid var(--line);
+    margin:8px 0;
+  }
   @media (max-width:360px){
     .stat-grid{grid-template-columns:1fr}
     .random-wrap{flex-direction:column}
-    .pie-grid{grid-template-columns:1fr}
   }
 </style>
 </head>
 <body>
 <div class="header">
-  <h1>大乐透 V8.0 研究系统</h1>
-  <p>⚠️仅历史数据娱乐统计，开奖随机，不具备预测能力｜数据自动保存在本地，刷新不丢</p>
+  <h1>大乐透 V8.1 研究系统</h1>
+  <p>⚠️仅历史数据娱乐统计，开奖随机，不具备预测能力｜一键拉取最新开奖，本地保存</p>
 </div>
 
 <div class="panel">
@@ -264,7 +207,7 @@
 </div>
 
 <div class="panel">
-  <h3>📝 手动录入单期开奖</h3>
+  <h3>📝 手动录入 / 一键获取开奖</h3>
   <div class="tip">格式：期号 + 前区5个 + 后区2个，自动追加保存，不会覆盖旧数据</div>
   <div class="input-row">
     <input class="period-input" id="period" placeholder="期号">
@@ -277,6 +220,7 @@
     <input class="num-input" id="b2" placeholder="后2">
   </div>
   <div class="btn-row">
+    <button class="b-teal" onclick="fetchLatestDraw()">一键拉取最新开奖</button>
     <button class="b-green" onclick="addOneRecord()">追加这期数据</button>
     <button class="b-blue" onclick="renderAll()">刷新走势统计</button>
     <button class="b-red" onclick="clearLocal()">⚠️清空全部数据（谨慎！）</button>
@@ -304,48 +248,60 @@
 </div>
 
 <div class="panel">
-  <h3>📊 冷热占比分析</h3>
-  <div class="tip">热号为出现次数相对较高号码，冷号为出现次数相对较低号码，仅作娱乐统计</div>
-
-  <div class="pie-grid">
-    <div class="pie-card">
-      <div class="pie-title">前区冷热占比</div>
-      <div class="pie-wrap">
-        <div class="pie-ring" id="frontPie" style="--hot-color:#3b82f6;--cold-color:#ef4444;--hot-angle:50%">
-          <div class="pie-center">
-            <div class="big" id="frontHotPercent">50%</div>
-            <div class="sub">热号占比</div>
-          </div>
-        </div>
-      </div>
-      <div class="pie-legend">
-        <div class="legend-item"><span class="legend-dot" style="background:#3b82f6"></span>热号</div>
-        <div class="legend-item"><span class="legend-dot" style="background:#ef4444"></span>冷号</div>
-      </div>
-    </div>
-
-    <div class="pie-card">
-      <div class="pie-title">后区冷热占比</div>
-      <div class="pie-wrap">
-        <div class="pie-ring" id="backPie" style="--hot-color:#22c55e;--cold-color:#f97316;--hot-angle:50%">
-          <div class="pie-center">
-            <div class="big" id="backHotPercent">50%</div>
-            <div class="sub">热号占比</div>
-          </div>
-        </div>
-      </div>
-      <div class="pie-legend">
-        <div class="legend-item"><span class="legend-dot" style="background:#22c55e"></span>热号</div>
-        <div class="legend-item"><span class="legend-dot" style="background:#f97316"></span>冷号</div>
-      </div>
-    </div>
+  <h3>📊 冷热号码统计</h3>
+  <div class="tip">热号：出现频次高；冷号：长期遗漏，仅作娱乐统计</div>
+  <div class="hotcold-text" id="hotColdText">
+    加载统计中...
   </div>
 
-  <div class="result-text" id="detailBox">【前区｜号码｜次数｜遗漏】
-— ｜ 0次 ｜ 遗漏0
+  <!-- 前区统计表格 -->
+  <div class="data-table-wrap">
+    <h4 style="margin:8px 0 4px;font-size:13px;color:#93c5fd">前区号码统计</h4>
+    <table class="data-table" id="frontTable">
+      <thead>
+        <tr>
+          <th>号码</th>
+          <th>出现次数</th>
+          <th>遗漏期数</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </div>
+  <!-- 后区统计表格 -->
+  <div class="data-table-wrap">
+    <h4 style="margin:8px 0 4px;font-size:13px;color:#86efac">后区号码统计</h4>
+    <table class="data-table" id="backTable">
+      <thead>
+        <tr>
+          <th>号码</th>
+          <th>出现次数</th>
+          <th>遗漏期数</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </div>
 
-【后区｜号码｜次数｜遗漏】
-— ｜ 0次 ｜ 遗漏0</div>
+  <!-- 生成号码表格，放在分析最后 -->
+  <div class="ticket-table-wrap">
+    <h4 style="margin:10px 0 4px;font-size:13px;color:#ffb070">随机参考号码（娱乐）</h4>
+    <table class="ticket-table" id="ticketTable">
+      <thead>
+        <tr>
+          <th>序号</th>
+          <th>前区号码</th>
+          <th>后区号码</th>
+          <th>备注</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>1</td><td>--</td><td>--</td><td class="ticket-tag1">正常参考</td></tr>
+        <tr><td>2</td><td>--</td><td>--</td><td class="ticket-tag1">正常参考</td></tr>
+        <tr><td>3</td><td>--</td><td>--</td><td class="follow-tag">计划跟投（仅娱乐）</td></tr>
+      </tbody>
+    </table>
+  </div>
 
   <div class="warn">温馨提示：历史走势仅作数据回看，彩票开奖完全随机，不存在可以预测的规律，请理性购彩。</div>
 </div>
@@ -353,6 +309,7 @@
 <script>
 const STORAGE_KEY = "daletou_data_list";
 let dataList = [];
+let ticketList = [];
 
 function initLoad(){
   const saved = localStorage.getItem(STORAGE_KEY);
@@ -365,7 +322,6 @@ function initLoad(){
   }
   renderAll();
   renderDataList();
-  renderCharts();
 }
 function saveLocal(){
   localStorage.setItem(STORAGE_KEY, JSON.stringify(dataList));
@@ -413,11 +369,12 @@ function clearLocal(){
   if(!confirm("确定要删除所有保存的历史开奖数据吗？删除后无法恢复！"))return;
   localStorage.removeItem(STORAGE_KEY);
   dataList = [];
+  ticketList = [];
   renderAll();
   renderDataList();
-  renderCharts();
   document.getElementById('randShow').innerText = '-- -- -- -- -- + -- --';
   document.getElementById('threeBox').innerHTML = '点击上方【生成三组号码】<br>2组正常参考，1组跟一个月';
+  renderTicketTable();
 }
 
 function parseLine(line){
@@ -451,7 +408,6 @@ function batchImport(){
   saveLocal();
   renderAll();
   renderDataList();
-  renderCharts();
   alert(`成功追加 ${addCount} 条记录！原有数据保留`);
   document.getElementById('dataIn').value = '';
 }
@@ -488,7 +444,6 @@ function addOneRecord(){
   saveLocal();
   renderAll();
   renderDataList();
-  renderCharts();
   alert("✅ 已追加保存本期！");
   document.getElementById('period').value='';
   document.getElementById('f1').value='';
@@ -561,37 +516,32 @@ function calcStat(){
   }
   let fArr = Object.entries(fCnt).map(([n,c])=>({n:+n,c,miss:fMiss[n]})).sort((a,b)=>b.c-a.c);
   let bArr = Object.entries(bCnt).map(([n,c])=>({n:+n,c,miss:bMiss[n]})).sort((a,b)=>b.c-a.c);
-  let hotF = fArr.slice(0,8);
-  let coldF = [...fArr].reverse().slice(0,8);
-  let hotB = bArr.slice(0,4);
-  let coldB = [...bArr].reverse().slice(0,4);
 
-  let html = `
-  <div class="stat-grid">
-    <div class="stat-card">
-      <div class="stat-title">🔥前区热号TOP8</div>
-      <div>${hotF.map(x=>`<span class="num-tag hot">${String(x.n).padStart(2,'0')}</span>`).join('')}</div>
-    </div>
-    <div class="stat-card">
-      <div class="stat-title">❄️前区冷号TOP8</div>
-      <div>${coldF.map(x=>`<span class="num-tag cold">${String(x.n).padStart(2,'0')}</span>`).join('')}</div>
-    </div>
-    <div class="stat-card">
-      <div class="stat-title">🔥后区热号TOP4</div>
-      <div>${hotB.map(x=>`<span class="num-tag hot">${String(x.n).padStart(2,'0')}</span>`).join('')}</div>
-    </div>
-    <div class="stat-card">
-      <div class="stat-title">❄️后区冷号TOP4</div>
-      <div>${coldB.map(x=>`<span class="num-tag cold">${String(x.n).padStart(2,'0')}</span>`).join('')}</div>
-    </div>
-  </div>`;
+  //渲染前区表格
+  let fHtml = '';
+  fArr.forEach(x=>{
+    fHtml += `<tr><td>${String(x.n).padStart(2,'0')}</td><td>${x.c}</td><td>${x.miss}</td></tr>`
+  })
+  document.querySelector('#frontTable tbody').innerHTML = fHtml;
 
-  document.getElementById('detailBox').innerHTML = `【前区｜号码｜次数｜遗漏】
-${fArr.map(x=>`${String(x.n).padStart(2,'0')} ｜ ${x.c}次 ｜ 遗漏${x.miss}`).join('\n')}
+  //渲染后区表格
+  let bHtml = '';
+  bArr.forEach(x=>{
+    bHtml += `<tr><td>${String(x.n).padStart(2,'0')}</td><td>${x.c}</td><td>${x.miss}</td></tr>`
+  })
+  document.querySelector('#backTable tbody').innerHTML = bHtml;
 
-【后区｜号码｜次数｜遗漏】
-${bArr.map(x=>`${String(x.n).padStart(2,'0')} ｜ ${x.c}次 ｜ 遗漏${x.miss}`).join('\n')}`;
-
+  //冷热文字
+  const fHot = fArr.slice(0,8).map(x=>String(x.n).padStart(2,'0')).join('、');
+  const fCold = [...fArr].sort((a,b)=>a.miss-b.miss).reverse().slice(0,8).map(x=>String(x.n).padStart(2,'0')).join('、');
+  const bHot = bArr.slice(0,4).map(x=>String(x.n).padStart(2,'0')).join('、');
+  const bCold = [...bArr].sort((a,b)=>a.miss-b.miss).reverse().slice(0,4).map(x=>String(x.n).padStart(2,'0')).join('、');
+  document.getElementById("hotColdText").innerHTML = `
+✅ <span style="color:#93c5fd">前区热号(频次靠前8个)</span>：${fHot}<br>
+❄️ <span style="color:#fca5a5">前区冷号(遗漏靠前8个)</span>：${fCold}<br>
+✅ <span style="color:#86efac">后区热号(频次靠前4个)</span>：${bHot}<br>
+❄️ <span style="color:#fca5a5">后区冷号(遗漏靠前4个)</span>：${bCold}
+  `;
   return {fArr, bArr};
 }
 
@@ -600,27 +550,33 @@ function renderAll(){
   calcStat();
 }
 
-function renderCharts(){
-  const box = document.getElementById('statBox');
-
-  if(!dataList.length){
-    box.innerHTML = `<div style="padding:10px;color:#999">暂无数据，请导入或录入后查看冷热占比</div>`;
-    return;
+// 一键拉取最新开奖
+async function fetchLatestDraw(){
+  alert("接口存在跨域限制，部分浏览器会拦截；优先建议手动录入！");
+  try{
+    // 演示接口，仅测试
+    const res = await fetch('https://api.apiopen.top/api/getLotteryInfo?name=daletou');
+    const json = await res.json();
+    if(json.code !== 200 || !json.result){
+      alert("暂时拉取不到开奖数据，接口失效，请手动录入");
+      return;
+    }
+    const d = json.result;
+    document.getElementById('period').value = d.code;
+    const red = d.red.split(',').map(Number);
+    const blue = d.blue.split(',').map(Number);
+    document.getElementById('f1').value = red[0];
+    document.getElementById('f2').value = red[1];
+    document.getElementById('f3').value = red[2];
+    document.getElementById('f4').value = red[3];
+    document.getElementById('f5').value = red[4];
+    document.getElementById('b1').value = blue[0];
+    document.getElementById('b2').value = blue[1];
+    alert("✅ 已自动填充最新一期开奖号码，核对无误后点【追加这期数据】保存！");
+  }catch(err){
+    console.error(err);
+    alert("网络/跨域拦截，无法自动获取，请手动填写开奖号码");
   }
-
-  const {fArr, bArr} = calcStat();
-
-  const fTotal = fArr.reduce((s,x)=>s+x.c,0);
-  const bTotal = bArr.reduce((s,x)=>s+x.c,0);
-  const fHotTotal = fArr.slice(0,8).reduce((s,x)=>s+x.c,0);
-  const bHotTotal = bArr.slice(0,4).reduce((s,x)=>s+x.c,0);
-  const fHotPercent = fTotal>0? Math.round(fHotTotal/fTotal*100) : 0;
-  const bHotPercent = bTotal>0? Math.round(bHotTotal/bTotal*100) : 0;
-
-  document.getElementById('frontPie').style.setProperty('--hot-angle', fHotPercent + '%');
-  document.getElementById('backPie').style.setProperty('--hot-angle', bHotPercent + '%');
-  document.getElementById('frontHotPercent').innerText = fHotPercent + '%';
-  document.getElementById('backHotPercent').innerText = bHotPercent + '%';
 }
 
 function getTicket(){
@@ -628,17 +584,41 @@ function getTicket(){
   f.sort((a,b)=>a-b);
   let b=[];while(b.length<2){let r=Math.floor(Math.random()*12)+1;if(!b.includes(r))b.push(r)}
   b.sort((a,b)=>a-b);
-  return f.map(x=>String(x).padStart(2,'0')).join(' ')+" + "+b.map(x=>String(x).padStart(2,'0')).join(' ');
+  return {
+    f: f.map(x=>String(x).padStart(2,'0')).join(' '),
+    b: b.map(x=>String(x).padStart(2,'0')).join(' ')
+  }
 }
+
+function renderTicketTable(){
+  const tbody = document.querySelector('#ticketTable tbody');
+  if(ticketList.length!==3){
+    tbody.innerHTML = `
+        <tr><td>1</td><td>--</td><td>--</td><td class="ticket-tag1">正常参考</td></tr>
+        <tr><td>2</td><td>--</td><td>--</td><td class="ticket-tag1">正常参考</td></tr>
+        <tr><td>3</td><td>--</td><td>--</td><td class="follow-tag">计划跟投（仅娱乐）</td></tr>
+    `
+    return;
+  }
+  tbody.innerHTML = `
+    <tr><td>1</td><td>${ticketList[0].f}</td><td>${ticketList[0].b}</td><td class="ticket-tag1">正常参考</td></tr>
+    <tr><td>2</td><td>${ticketList[1].f}</td><td>${ticketList[1].b}</td><td class="ticket-tag1">正常参考</td></tr>
+    <tr><td>3</td><td>${ticketList[2].f}</td><td>${ticketList[2].b}</td><td class="follow-tag">计划跟投（仅娱乐）</td></tr>
+  `
+}
+
 function singleRand(){
-  document.getElementById('randShow').innerText = getTicket();
+  const t = getTicket();
+  document.getElementById('randShow').innerText = t.f + " + " + t.b;
 }
 function createThreeGroup(){
-  let g1 = getTicket();
-  let g2 = getTicket();
-  let g3 = getTicket();
+  ticketList = [getTicket(), getTicket(), getTicket()];
+  const g1 = ticketList[0].f + " + " + ticketList[0].b;
+  const g2 = ticketList[1].f + " + " + ticketList[1].b;
+  const g3 = ticketList[2].f + " + " + ticketList[2].b;
   let html = `1、${g1}（正常参考）<br>2、${g2}（正常参考）<br><span class="follow-one-month">3、${g3}（这一组跟一个月）</span>`;
   document.getElementById('threeBox').innerHTML = html;
+  renderTicketTable();
 }
 
 initLoad();
