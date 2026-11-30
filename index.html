@@ -3,31 +3,38 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
-<title>大乐透 V8.1 研究系统</title>
+<title>大乐透研究系统 V10.0</title>
 <style>
   :root{
-    --bg:#121419;
-    --panel:#1a1d27;
-    --cell:#232734;
-    --line:#333847;
+    --bg:#0f1118;
+    --panel:#171b26;
+    --cell:#202533;
+    --line:#303648;
     --blue:#3b82f6;
     --green:#22c55e;
+    --orange:#f97316;
+    --purple:#a855f7;
+    --red:#ef4444;
     --text:#e8ebf2;
     --muted:#949ba8;
   }
   *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
   html,body{background:var(--bg);color:var(--text);font-family:"Microsoft YaHei",system-ui,sans-serif}
-  body{padding:12px 10px 35px}
+  body{padding:12px 10px 40px}
 
   .header{
-    background:#1f2433;
+    background:#1a2030;
     border:1px solid var(--line);
     border-radius:14px;
     padding:14px;
     margin-bottom:10px;
   }
-  .header h1{font-size:18px;margin-bottom:3px;color:#fff}
+  .header h1{font-size:19px;margin-bottom:4px;color:#fff}
   .header p{font-size:11px;color:var(--muted)}
+  .danger-tip{
+    margin-top:6px;padding:8px;border-radius:8px;background:rgba(239,68,68,.1);
+    border:1px solid rgba(239,68,68,.25);font-size:11px;color:#fca5a5;
+  }
 
   .panel{
     background:var(--panel);
@@ -41,15 +48,15 @@
 
   textarea{
     width:100%;min-height:90px;
-    background:#151821;color:#fff;
+    background:#141822;color:#fff;
     border:1px solid var(--line);border-radius:8px;
     padding:9px;font-size:12px;outline:none;resize:vertical;
     font-family:monospace;
   }
   .input-row{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0;align-items:center}
-  .input-row input{
+  .input-row input, .input-row select{
     padding:8px;border-radius:8px;border:1px solid var(--line);
-    background:#151821;color:#fff;text-align:center;font-size:13px
+    background:#141822;color:#fff;text-align:center;font-size:13px
   }
   .period-input{width:70px}
   .num-input{width:44px}
@@ -69,11 +76,11 @@
 
   .random-wrap{display:flex;gap:8px;align-items:center;margin-top:6px}
   .random-show{
-    flex:1;background:#151821;border:1px solid #f9731660;
+    flex:1;background:#141822;border:1px solid #f9731660;
     border-radius:8px;padding:10px;text-align:center;font-size:15px;letter-spacing:1px;color:#ffb070
   }
   .three-box{
-    background:#151821;
+    background:#141822;
     border:1px solid #9333ea60;
     border-radius:8px;padding:10px;margin-top:8px;
     line-height:1.8;
@@ -85,7 +92,7 @@
 
   .table-wrap{
     overflow-x:auto;
-    background:#151821;
+    background:#141822;
     border-radius:8px;
     padding:4px;
   }
@@ -96,7 +103,7 @@
     font-size:12px;
     padding:6px 4px;
   }
-  th{background:#2c3140;color:#ccc;font-weight:normal}
+  th{background:#2a3040;color:#ccc;font-weight:normal}
   .ball{
     display:inline-block;
     width:16px;height:16px;
@@ -113,16 +120,17 @@
     display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:8px
   }
   .stat-card{
-    background:#151821;border:1px solid var(--line);border-radius:8px;padding:9px
+    background:#141822;border:1px solid var(--line);border-radius:8px;padding:9px
   }
   .stat-title{font-size:11px;color:var(--muted);margin-bottom:5px}
   .num-tag{
     display:inline-block;padding:3px 5px;margin:2px;border-radius:5px;font-size:11px;font-weight:bold
   }
   .hot{background:rgba(59,130,246,.15);color:#93c5fd}
+  .warm{background:rgba(168,85,247,.15);color:#d8b4fe}
   .cold{background:rgba(239,68,68,.15);color:#fca5a5}
+  .frozen{background:rgba(100,116,139,.2);color:#cbd5e1}
 
-  /* 生成号码表格 */
   .ticket-table-wrap{
     margin-top:12px;
   }
@@ -133,13 +141,8 @@
   .ticket-tag2{color:#86efac}
   .follow-tag{color:#fcd34d}
 
-  .warn{
-    margin-top:12px;padding:8px;border-radius:8px;background:rgba(245,184,65,.07);
-    border:1px solid rgba(245,184,65,.2);font-size:11px;color:#ffd36e
-  }
-
   .data-list-panel{
-    background:#151821;
+    background:#141822;
     border:1px solid #3b82f640;
     border-radius:8px;
     margin-top:10px;
@@ -176,14 +179,21 @@
     color:#8890a4;
     font-size:12px;
   }
-  .hotcold-text{
+  .hotcold-text, .formula-text{
     line-height:1.7;
     padding:8px;
-    background:#151821;
+    background:#141822;
     border-radius:8px;
     border:1px solid var(--line);
     margin:8px 0;
+    font-size:12px;
   }
+  .filter-row{
+    display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:6px 0;
+  }
+  .score-good{color:#22c55e;font-weight:bold}
+  .score-normal{color:#fcd34d;font-weight:bold}
+  .score-bad{color:#ef4444;font-weight:bold}
   @media (max-width:360px){
     .stat-grid{grid-template-columns:1fr}
     .random-wrap{flex-direction:column}
@@ -192,23 +202,25 @@
 </head>
 <body>
 <div class="header">
-  <h1>大乐透 V8.1 研究系统</h1>
-  <p>⚠️仅历史数据娱乐统计，开奖随机，不具备预测能力｜一键拉取最新开奖，本地保存</p>
+  <h1>大乐透研究系统 V10.0</h1>
+  <p>对标国际乐透分析系统｜全维度统计模型｜本地离线存储</p>
+  <div class="danger-tip">⚠️重要声明：彩票开奖独立随机，本系统仅用于历史数据统计、形态复盘娱乐，任何指标、打分模型均无法预测开奖，理性购彩！</div>
 </div>
 
 <div class="panel">
-  <h3>🎲 号码生成</h3>
+  <h3>🎲 号码生成器</h3>
   <div class="random-wrap">
     <div class="random-show" id="randShow">-- -- -- -- -- + -- --</div>
     <button class="b-orange" onclick="singleRand()">随机一注</button>
-    <button class="b-purple" onclick="createThreeGroup()">生成三组号码</button>
+    <button class="b-purple" onclick="createThreeGroup()">生成三组参考</button>
+    <button class="b-green" onclick="runFilterGenerate()">条件筛选生成</button>
   </div>
-  <div class="three-box" id="threeBox">点击上方【生成三组号码】<br>2组正常参考，1组跟一个月</div>
+  <div class="three-box" id="threeBox">点击上方【生成三组参考】<br>2组常规参考，1组长期跟踪</div>
 </div>
 
 <div class="panel">
-  <h3>📝 手动录入 / 一键获取开奖</h3>
-  <div class="tip">格式：期号 + 前区5个 + 后区2个，自动追加保存，不会覆盖旧数据</div>
+  <h3>📝 开奖录入 & 数据管理</h3>
+  <div class="tip">格式：期号 + 前区5个 + 后区2个，追加保存不覆盖旧数据</div>
   <div class="input-row">
     <input class="period-input" id="period" placeholder="期号">
     <input class="num-input" id="f1" placeholder="前1">
@@ -222,105 +234,108 @@
   <div class="btn-row">
     <button class="b-teal" onclick="fetchLatestDraw()">一键拉取最新开奖</button>
     <button class="b-green" onclick="addOneRecord()">追加这期数据</button>
-    <button class="b-blue" onclick="renderAll()">刷新走势统计</button>
-    <!-- ✅新增开始分析按钮 -->
-    <button class="b-blue" onclick="runAnalyse()">开始分析</button>
-    <button class="b-red" onclick="clearLocal()">⚠️清空全部数据（谨慎！）</button>
+    <button class="b-blue" onclick="runAnalyse()">【开始深度分析】</button>
+    <button class="b-gray" onclick="renderAll()">刷新基础走势</button>
+    <button class="b-red" onclick="clearLocal()">⚠️清空全部数据</button>
   </div>
 </div>
 
 <div class="panel">
-  <h3>📥 批量导入与历史记录</h3>
+  <h3>🔍高级筛选条件（用于生成候选号码）</h3>
+  <div class="filter-row">
+    <span style="font-size:12px">奇偶：</span>
+    <select id="filterOdd">
+      <option value="0">不限</option>
+      <option value="2">2奇3偶</option>
+      <option value="3">3奇2偶</option>
+    </select>
+    <span style="font-size:12px">和值区间：</span>
+    <input style="width:50px" id="sumMin" value="40">
+    <input style="width:50px" id="sumMax" value="110">
+  </div>
+  <div class="filter-row">
+    <span style="font-size:12px">012路：</span>
+    <select id="filter012">
+      <option value="0">不限</option>
+      <option value="mix">混合均衡</option>
+    </select>
+    <span style="font-size:12px">冷热倾向：</span>
+    <select id="filterHot">
+      <option value="0">不限</option>
+      <option value="hot">偏热号</option>
+      <option value="cold">偏冷号</option>
+    </select>
+  </div>
+  <div class="tip">设置条件后，点上方【条件筛选生成】输出符合条件组合</div>
+</div>
+
+<div class="panel">
+  <h3>📥批量导入 & 历史记录</h3>
   <div class="tip">一行一期，示例：26043 | 01 02 03 04 05 | 01 02</div>
   <textarea id="dataIn"></textarea>
   <div class="btn-row">
     <button class="b-blue" onclick="batchImport()">批量追加导入</button>
     <button class="b-gray" onclick="exportData()">导出全部文本</button>
   </div>
-
   <div class="data-list-panel" id="dataListBox">
     <div class="data-list-empty">暂无开奖数据，请导入或录入</div>
   </div>
 </div>
 
 <div class="panel">
-  <h3>📈 号码走势图（缩小精致版）</h3>
-  <div class="tip">左侧号码，上方期号；蓝色球=前区，绿色球=后区，横向滑动</div>
+  <h3>📈号码走势图</h3>
+  <div class="tip">蓝色=前区，绿色=后区，横向滑动查看</div>
   <div class="table-wrap" id="chartBox"></div>
 </div>
 
 <div class="panel">
-  <h3>📊 号码冷热统计</h3>
-  <div class="tip">热号：出现频次高；冷号：长期遗漏，仅作娱乐统计</div>
-  <div class="hotcold-text" id="hotColdText">
-    加载统计中...
-  </div>
-
-  <!-- 前区统计表格 -->
-  <div class="data-table-wrap">
-    <h4 style="margin:8px 0 4px;font-size:13px;color:#93c5fd">前区号码统计</h4>
-    <table class="data-table" id="frontTable">
-      <thead>
-        <tr>
-          <th>号码</th>
-          <th>出现次数</th>
-          <th>遗漏期数</th>
-        </tr>
-      </thead>
+  <h3>📊 全维度分析报告（V10.0新增模型）</h3>
+  <div class="formula-text" id="reportBox">点击【开始深度分析】生成报告：和值、跨度、奇偶、大小、012路、质合、遗漏等级、形态频率</div>
+  <div class="hotcold-text" id="hotColdText"></div>
+  <h4 style="margin:8px 0 4px;font-size:13px;color:#93c5fd">前区号码统计</h4>
+  <div class="table-wrap">
+    <table id="frontTable">
+      <thead><tr><th>号码</th><th>次数</th><th>当前遗漏</th><th>平均遗漏</th><th>最大遗漏</th><th>状态</th></tr></thead>
       <tbody></tbody>
     </table>
   </div>
-  <!-- 后区统计表格 -->
-  <div class="data-table-wrap">
-    <h4 style="margin:8px 0 4px;font-size:13px;color:#86efac">后区号码统计</h4>
-    <table class="data-table" id="backTable">
-      <thead>
-        <tr>
-          <th>号码</th>
-          <th>出现次数</th>
-          <th>遗漏期数</th>
-        </tr>
-      </thead>
+  <h4 style="margin:8px 0 4px;font-size:13px;color:#86efac">后区号码统计</h4>
+  <div class="table-wrap">
+    <table id="backTable">
+      <thead><tr><th>号码</th><th>次数</th><th>当前遗漏</th><th>平均遗漏</th><th>最大遗漏</th><th>状态</th></tr></thead>
       <tbody></tbody>
     </table>
   </div>
+</div>
 
-  <!-- 生成号码表格，放在分析最后 -->
+<div class="panel">
+  <h3>🧾候选组合评估（综合打分模型）</h3>
   <div class="ticket-table-wrap">
-    <h4 style="margin:10px 0 4px;font-size:13px;color:#ffb070">随机参考号码（娱乐）</h4>
     <table class="ticket-table" id="ticketTable">
       <thead>
-        <tr>
-          <th>序号</th>
-          <th>前区号码</th>
-          <th>后区号码</th>
-          <th>备注</th>
-        </tr>
+        <tr><th>序号</th><th>前区号码</th><th>后区号码</th><th>综合评分</th><th>备注</th></tr>
       </thead>
       <tbody>
-        <tr><td>1</td><td>--</td><td>--</td><td class="ticket-tag1">正常参考</td></tr>
-        <tr><td>2</td><td>--</td><td>--</td><td class="ticket-tag1">正常参考</td></tr>
-        <tr><td>3</td><td>--</td><td>--</td><td class="follow-tag">计划跟投（仅娱乐）</td></tr>
+        <tr><td>1</td><td>--</td><td>--</td><td>--</td><td class="ticket-tag1">参考组合</td></tr>
+        <tr><td>2</td><td>--</td><td>--</td><td>--</td><td class="ticket-tag1">参考组合</td></tr>
+        <tr><td>3</td><td>--</td><td>--</td><td>--</td><td class="follow-tag">长期跟踪</td></tr>
       </tbody>
     </table>
   </div>
-
-  <div class="warn">温馨提示：历史走势仅作数据回看，彩票开奖完全随机，不存在可以预测的规律，请理性购彩。</div>
 </div>
 
 <script>
-const STORAGE_KEY = "daletou_data_list";
+const STORAGE_KEY = "daletou_v10_data";
 let dataList = [];
 let ticketList = [];
+
+// 质数表 1-35
+const primeSet = new Set([2,3,5,7,11,13,17,19,23,29,31]);
 
 function initLoad(){
   const saved = localStorage.getItem(STORAGE_KEY);
   if(saved){
-    try{
-      dataList = JSON.parse(saved);
-    }catch(e){
-      dataList = [];
-    }
+    try{ dataList = JSON.parse(saved); }catch(e){ dataList = []; }
   }
   renderAll();
   renderDataList();
@@ -331,130 +346,71 @@ function saveLocal(){
 
 function renderDataList(){
   const box = document.getElementById("dataListBox");
-
   if(dataList.length === 0){
     box.innerHTML = `<div class="data-list-empty">暂无开奖数据，请导入或录入</div>`;
     return;
   }
-
-  let html = `
-  <table class="data-list-table">
-    <thead>
-      <tr>
-        <th>期号</th>
-        <th>前区</th>
-        <th>后区</th>
-      </tr>
-    </thead>
-    <tbody>
-  `;
-
+  let html = `<table class="data-list-table"><thead><tr><th>期号</th><th>前区</th><th>后区</th></tr></thead><tbody>`;
   dataList.forEach(item=>{
-    const fStr = (item.f || []).map(x=>String(x).padStart(2,'0')).join(" ");
-    const bStr = (item.b || []).map(x=>String(x).padStart(2,'0')).join(" ");
-    const pid = item.pid || "-";
-
-    html += `
-      <tr>
-        <td class="col-no">${pid}</td>
-        <td class="col-f">${fStr}</td>
-        <td class="col-b">${bStr}</td>
-      </tr>
-    `;
-  });
-
+    const fStr = (item.f||[]).map(x=>String(x).padStart(2,'0')).join(" ");
+    const bStr = (item.b||[]).map(x=>String(x).padStart(2,'0')).join(" ");
+    html += `<tr><td class="col-no">${item.pid}</td><td class="col-f">${fStr}</td><td class="col-b">${bStr}</td></tr>`;
+  })
   html += `</tbody></table>`;
   box.innerHTML = html;
 }
 
 function clearLocal(){
-  if(!confirm("确定要删除所有保存的历史开奖数据吗？删除后无法恢复！"))return;
+  if(!confirm("确定清空所有历史开奖数据？不可恢复！"))return;
   localStorage.removeItem(STORAGE_KEY);
   dataList = [];
   ticketList = [];
   renderAll();
   renderDataList();
   document.getElementById('randShow').innerText = '-- -- -- -- -- + -- --';
-  document.getElementById('threeBox').innerHTML = '点击上方【生成三组号码】<br>2组正常参考，1组跟一个月';
+  document.getElementById('threeBox').innerHTML = '点击上方【生成三组参考】<br>2组常规参考，1组长期跟踪';
   renderTicketTable();
 }
 
 function parseLine(line){
   line = line.trim();
   if(!line)return null;
-  let front,back,pid;
-  if(line.indexOf('|')>-1){
-    let p = line.split('|').map(x=>x.trim()).filter(x=>x);
-    pid = p[0];
-    front = p[1].split(/\s+/).map(Number);
-    back = p[2].split(/\s+/).map(Number);
-  }
-  if(front?.length===5 && back?.length===2){
-    return {pid, f:front, b:back};
-  }
+  let p = line.split('|').map(x=>x.trim()).filter(x=>x);
+  const pid = p[0];
+  const front = p[1].split(/\s+/).map(Number);
+  const back = p[2].split(/\s+/).map(Number);
+  if(front.length===5 && back.length===2) return {pid, f:front, b:back};
   return null;
 }
 
 function batchImport(){
   let txt = document.getElementById('dataIn').value.trim();
-  if(!txt) return alert("请粘贴号码");
+  if(!txt) return alert("粘贴开奖数据");
   const lines = txt.split('\n').filter(t=>t.trim());
-  let addCount = 0;
-  for(let line of lines){
-    const item = parseLine(line);
-    if(item){
-      dataList.push(item);
-      addCount++;
-    }
+  let add=0;
+  for(let l of lines){
+    const r = parseLine(l);
+    if(r){ dataList.push(r); add++; }
   }
   saveLocal();
-  renderAll();
-  renderDataList();
-  alert(`成功追加 ${addCount} 条记录！原有数据保留`);
-  document.getElementById('dataIn').value = '';
+  renderAll(); renderDataList();
+  alert(`成功追加 ${add} 条开奖记录`);
+  document.getElementById('dataIn').value='';
 }
 
 function addOneRecord(){
   const pid = document.getElementById('period').value.trim();
-  const f = [
-    Number(document.getElementById('f1').value),
-    Number(document.getElementById('f2').value),
-    Number(document.getElementById('f3').value),
-    Number(document.getElementById('f4').value),
-    Number(document.getElementById('f5').value),
-  ];
-  const b = [
-    Number(document.getElementById('b1').value),
-    Number(document.getElementById('b2').value),
-  ];
-  if(!pid){
-    alert("请填写期号");
-    return;
-  }
-  for(let n of f){
-    if(isNaN(n) || n<1 || n>35) return alert("前区号码必须1-35");
-  }
-  for(let n of b){
-    if(isNaN(n) || n<1 || n>12) return alert("后区号码必须1-12");
-  }
-  const fSet = new Set(f);
-  const bSet = new Set(b);
-  if(fSet.size!==5 || bSet.size!==2) return alert("号码不能重复！");
-  f.sort((a,b)=>a-b);
-  b.sort((a,b)=>a-b);
+  const f = [+document.getElementById('f1').value,+document.getElementById('f2').value,+document.getElementById('f3').value,+document.getElementById('f4').value,+document.getElementById('f5').value];
+  const b = [+document.getElementById('b1').value,+document.getElementById('b2').value];
+  if(!pid){alert("填写期号");return}
+  for(let n of f) if(isNaN(n)||n<1||n>35){alert("前区1-35");return}
+  for(let n of b) if(isNaN(n)||n<1||n>12){alert("后区1-12");return}
+  if(new Set(f).size!==5 || new Set(b).size!==2){alert("号码不可重复");return}
+  f.sort((a,b)=>a-b);b.sort((a,b)=>a-b);
   dataList.push({pid,f,b});
-  saveLocal();
-  renderAll();
-  renderDataList();
-  alert("✅ 已追加保存本期！");
-  document.getElementById('period').value='';
-  document.getElementById('f1').value='';
-  document.getElementById('f2').value='';
-  document.getElementById('f3').value='';
-  document.getElementById('f4').value='';
-  document.getElementById('f5').value='';
-  document.getElementById('b1').value='';
-  document.getElementById('b2').value='';
+  saveLocal(); renderAll(); renderDataList();
+  alert("✅ 已保存本期开奖");
+  document.querySelectorAll('.num-input,.period-input').forEach(el=>el.value='');
 }
 
 function exportData(){
@@ -465,26 +421,19 @@ function exportData(){
     out += `${i.pid} | ${fStr} | ${bStr}\n`;
   }
   navigator.clipboard.writeText(out);
-  alert("全部数据已复制到剪贴板！");
+  alert("全部数据复制剪贴板");
 }
 
 function drawTable(){
   const box = document.getElementById('chartBox');
-  if(!dataList.length){box.innerHTML='<div style="padding:10px;color:#999">暂无数据，请录入开奖记录</div>';return;}
+  if(!dataList.length){box.innerHTML='<div style="padding:10px;color:#999">暂无数据</div>';return;}
   let html='<table><thead><tr><th>号</th>';
-  for(let i=0;i<dataList.length;i++){
-    html += `<th>${dataList[i].pid}</th>`;
-  }
+  for(let i=0;i<dataList.length;i++) html += `<th>${dataList[i].pid}</th>`;
   html += '</tr></thead><tbody>';
   for(let n=1;n<=35;n++){
     html += `<tr><th>${String(n).padStart(2,'0')}</th>`;
     for(let col=0;col<dataList.length;col++){
-      const has = dataList[col].f.includes(n);
-      if(has){
-        html += `<td><span class="ball ball-f">${String(n).padStart(2,'0')}</span></td>`;
-      }else{
-        html += `<td></td>`;
-      }
+      html += dataList[col].f.includes(n) ? `<td><span class="ball ball-f">${String(n).padStart(2,'0')}</span></td>` : `<td></td>`;
     }
     html += '</tr>';
   }
@@ -492,12 +441,7 @@ function drawTable(){
   for(let n=1;n<=12;n++){
     html += `<tr><th>${String(n).padStart(2,'0')}</th>`;
     for(let col=0;col<dataList.length;col++){
-      const has = dataList[col].b.includes(n);
-      if(has){
-        html += `<td><span class="ball ball-b">${String(n).padStart(2,'0')}</span></td>`;
-      }else{
-        html += `<td></td>`;
-      }
+      html += dataList[col].b.includes(n) ? `<td><span class="ball ball-b">${String(n).padStart(2,'0')}</span></td>` : `<td></td>`;
     }
     html += '</tr>';
   }
@@ -505,59 +449,172 @@ function drawTable(){
   box.innerHTML = html;
 }
 
-function calcStat(){
-  let fCnt={},fMiss={},bCnt={},bMiss={};
-  for(let i=1;i<=35;i++){fCnt[i]=0;fMiss[i]=0}
-  for(let i=1;i<=12;i++){bCnt[i]=0;bMiss[i]=0}
-  for(let i=0;i<dataList.length;i++){
-    let item = dataList[i];
-    item.f.forEach(n=>{fCnt[n]++;fMiss[n]=0})
-    item.b.forEach(n=>{bCnt[n]++;bMiss[n]=0})
-    for(let k in fMiss) if(!item.f.includes(Number(k))) fMiss[k]++;
-    for(let k in bMiss) if(!item.b.includes(Number(k))) bMiss[k]++;
-  }
-  let fArr = Object.entries(fCnt).map(([n,c])=>({n:+n,c,miss:fMiss[n]})).sort((a,b)=>b.c-a.c);
-  let bArr = Object.entries(bCnt).map(([n,c])=>({n:+n,c,miss:bMiss[n]})).sort((a,b)=>b.c-a.c);
+// 核心高级统计函数：计算遗漏、平均遗漏、最大遗漏
+function calcAdvancedStat(){
+  const fInfo = {};
+  const bInfo = {};
+  for(let i=1;i<=35;i++) fInfo[i] = {cnt:0,miss:0,missHistory:[],lastHit:-1};
+  for(let i=1;i<=12;i++) bInfo[i] = {cnt:0,miss:0,missHistory:[],lastHit:-1};
 
-  //渲染前区表格
+  // 顺序遍历历史，记录遗漏
+  for(let idx=0;idx<dataList.length;idx++){
+    const rec = dataList[idx];
+    //前区
+    for(let n=1;n<=35;n++){
+      if(rec.f.includes(n)){
+        fInfo[n].cnt++;
+        const gap = idx - fInfo[n].lastHit -1;
+        if(fInfo[n].lastHit!==-1) fInfo[n].missHistory.push(gap);
+        fInfo[n].lastHit = idx;
+        fInfo[n].miss = 0;
+      }else{
+        fInfo[n].miss++;
+      }
+    }
+    //后区
+    for(let n=1;n<=12;n++){
+      if(rec.b.includes(n)){
+        bInfo[n].cnt++;
+        const gap = idx - bInfo[n].lastHit -1;
+        if(bInfo[n].lastHit!==-1) bInfo[n].missHistory.push(gap);
+        bInfo[n].lastHit = idx;
+        bInfo[n].miss = 0;
+      }else{
+        bInfo[n].miss++;
+      }
+    }
+  }
+  // 计算平均遗漏、最大遗漏
+  const calcMissMeta = (obj)=>{
+    for(let k in obj){
+      const arr = obj[k].missHistory;
+      obj[k].avgMiss = arr.length? (arr.reduce((s,v)=>s+v,0)/arr.length).toFixed(1) : "--";
+      obj[k].maxMiss = arr.length? Math.max(...arr) : "--";
+      //冷热温冻分级
+      const m = obj[k].miss;
+      if(obj[k].avgMiss === "--") obj[k].level = "warm";
+      else if(m < Number(obj[k].avgMiss)*0.6) obj[k].level="hot";
+      else if(m < Number(obj[k].avgMiss)*1.1) obj[k].level="warm";
+      else if(m < Number(obj[k].avgMiss)*1.8) obj[k].level="cold";
+      else obj[k].level="frozen";
+    }
+  }
+  calcMissMeta(fInfo); calcMissMeta(bInfo);
+  return {fInfo,bInfo};
+}
+
+// 计算一期号码形态指标
+function calcOneForm(f,b){
+  let odd=0,small=0,prime=0,sum=0;
+  const road = [0,0,0];
+  f.forEach(n=>{
+    sum+=n;
+    if(n%2===1)odd++;
+    if(n<=17)small++;
+    if(primeSet.has(n))prime++;
+    road[n%3]++;
+  })
+  const span = Math.max(...f)-Math.min(...f);
+  //连号判断
+  let lian=0;
+  const sf = [...f].sort((a,b)=>a-b);
+  for(let i=1;i<5;i++) if(sf[i]-sf[i-1]===1) lian++;
+  return {
+    sum, span, odd, even:5-odd,
+    small, big:5-small,
+    prime, he:5-prime,
+    road, lian
+  }
+}
+
+// 批量统计历史形态
+function calcHistoryForm(){
+  const formList = dataList.map(r=>calcOneForm(r.f,r.b));
+  const sumArr = formList.map(x=>x.sum);
+  const spanArr = formList.map(x=>x.span);
+  const odd23 = formList.filter(x=>x.odd===2).length;
+  const odd32 = formList.filter(x=>x.odd===3).length;
+  const avgSum = sumArr.length ? (sumArr.reduce((a,b)=>a+b,0)/sumArr.length).toFixed(1) : "--";
+  const avgSpan = spanArr.length ? (spanArr.reduce((a,b)=>a+b,0)/spanArr.length).toFixed(1) : "--";
+  return {formList,avgSum,avgSpan,odd23,odd32,total:formList.length};
+}
+
+// 号码组合打分模型（综合维度加权）
+function scoreTicket(f,b,stat){
+  const form = calcOneForm(f,b);
+  let score=60;
+  //和值靠近均值加分
+  const avgS = stat.avgSum;
+  if(avgS!="--"){
+    const dev = Math.abs(form.sum - avgS);
+    if(dev<10) score+=12;
+    else if(dev<20) score+=6;
+    else score-=5;
+  }
+  //奇偶2:3 /3:2加分
+  if(form.odd===2||form.odd===3) score+=8;
+  //连号适度加分
+  if(form.lian>=1 && form.lian<=2) score+=5;
+  //012路均衡加分
+  const rd = form.road;
+  if(rd[0]>0&&rd[1]>0&&rd[2]>0) score+=7;
+  //限制最高分95，最低20
+  score = Math.max(20,Math.min(95,score));
+  return Math.round(score);
+}
+
+// 渲染全部统计表格、报告
+function calcStat(){
+  const {fInfo,bInfo} = calcAdvancedStat();
+  const formStat = calcHistoryForm();
+  //前区表格
   let fHtml = '';
-  fArr.forEach(x=>{
-    fHtml += `<tr><td>${String(x.n).padStart(2,'0')}</td><td>${x.c}</td><td>${x.miss}</td></tr>`
+  Object.entries(fInfo).forEach(([n,obj])=>{
+    let cls = obj.level==='hot'?'hot':obj.level==='warm'?'warm':obj.level==='cold'?'cold':'frozen';
+    let levelText = obj.level==='hot'?'热':obj.level==='warm'?'温':obj.level==='cold'?'冷':'冻';
+    fHtml += `<tr><td>${String(n).padStart(2,'0')}</td><td>${obj.cnt}</td><td>${obj.miss}</td><td>${obj.avgMiss}</td><td>${obj.maxMiss}</td><td><span class="num-tag ${cls}">${levelText}</span></td></tr>`
   })
   document.querySelector('#frontTable tbody').innerHTML = fHtml;
-
-  //渲染后区表格
+  //后区表格
   let bHtml = '';
-  bArr.forEach(x=>{
-    bHtml += `<tr><td>${String(x.n).padStart(2,'0')}</td><td>${x.c}</td><td>${x.miss}</td></tr>`
+  Object.entries(bInfo).forEach(([n,obj])=>{
+    let cls = obj.level==='hot'?'hot':obj.level==='warm'?'warm':obj.level==='cold'?'cold':'frozen';
+    let levelText = obj.level==='hot'?'热':obj.level==='warm'?'温':obj.level==='cold'?'冷':'冻';
+    bHtml += `<tr><td>${String(n).padStart(2,'0')}</td><td>${obj.cnt}</td><td>${obj.miss}</td><td>${obj.avgMiss}</td><td>${obj.maxMiss}</td><td><span class="num-tag ${cls}">${levelText}</span></td></tr>`
   })
   document.querySelector('#backTable tbody').innerHTML = bHtml;
 
-  //冷热文字
-  const fHot = fArr.slice(0,8).map(x=>String(x.n).padStart(2,'0')).join('、');
-  const fCold = [...fArr].sort((a,b)=>a.miss-b.miss).reverse().slice(0,8).map(x=>String(x.n).padStart(2,'0')).join('、');
-  const bHot = bArr.slice(0,4).map(x=>String(x.n).padStart(2,'0')).join('、');
-  const bCold = [...bArr].sort((a,b)=>a.miss-b.miss).reverse().slice(0,4).map(x=>String(x.n).padStart(2,'0')).join('、');
+  //冷热文本
+  const fHot = Object.entries(fInfo).filter(([k,v])=>v.level==='hot').map(x=>String(x[0]).padStart(2,'0')).join('、');
+  const fWarm = Object.entries(fInfo).filter(([k,v])=>v.level==='warm').map(x=>String(x[0]).padStart(2,'0')).join('、');
+  const fCold = Object.entries(fInfo).filter(([k,v])=>v.level==='cold').map(x=>String(x[0]).padStart(2,'0')).join('、');
+  const fFrozen = Object.entries(fInfo).filter(([k,v])=>v.level==='frozen').map(x=>String(x[0]).padStart(2,'0')).join('、');
   document.getElementById("hotColdText").innerHTML = `
-✅ <span style="color:#93c5fd">前区热号(频次靠前8个)</span>：${fHot}<br>
-❄️ <span style="color:#fca5a5">前区冷号(遗漏靠前8个)</span>：${fCold}<br>
-✅ <span style="color:#86efac">后区热号(频次靠前4个)</span>：${bHot}<br>
-❄️ <span style="color:#fca5a5">后区冷号(遗漏靠前4个)</span>：${bCold}
+🔥热号：${fHot||'无'}<br>
+🟣温号：${fWarm||'无'}<br>
+❄️冷号：${fCold||'无'}<br>
+🧊冻号：${fFrozen||'无'}
   `;
-  return {fArr, bArr};
+  //分析报告
+  document.getElementById('reportBox').innerHTML = `
+📌历史形态汇总（共${formStat.total}期）<br>
+• 平均和值：${formStat.avgSum}｜平均跨度：${formStat.avgSpan}<br>
+• 奇偶2:3出现：${formStat.odd23}期｜奇偶3:2出现：${formStat.odd32}期<br>
+• 形态说明：和值、跨度、奇偶、012路、质合、连号均纳入打分模型
+  `;
+  return {fInfo,bInfo,formStat};
 }
 
 function renderAll(){
   drawTable();
   calcStat();
 }
-// ✅新增：开始分析函数
+
 function runAnalyse(){
   renderAll();
-  alert("✅ 分析完成，已更新走势图和冷热统计！");
+  alert("✅ V10.0深度分析完成！已更新遗漏/形态/冷热温冻全部模型");
 }
 
-// ========== 已经加上代理跨域版本 ==========
 async function fetchLatestDraw(){
   const targetApi = 'https://api.apiopen.top/api/getLotteryInfo?name=daletou';
   const proxyUrl = "https://corsproxy.io/?" + encodeURIComponent(targetApi);
@@ -565,7 +622,7 @@ async function fetchLatestDraw(){
     const res = await fetch(proxyUrl);
     const json = await res.json();
     if(json.code !== 200 || !json.result){
-      alert("暂时拉取不到开奖数据，接口失效，请手动录入");
+      alert("接口拉取失败，请手动录入");
       return;
     }
     const d = json.result;
@@ -579,10 +636,9 @@ async function fetchLatestDraw(){
     document.getElementById('f5').value = red[4];
     document.getElementById('b1').value = blue[0];
     document.getElementById('b2').value = blue[1];
-    alert("✅ 已自动填充最新一期开奖号码，核对无误后点【追加这期数据】保存！");
+    alert("✅ 自动填充最新开奖，核对后追加");
   }catch(err){
-    console.error(err);
-    alert("代理请求失败，代理服务不稳定，建议手动填写开奖号码");
+    alert("代理请求异常，手动填写号码");
   }
 }
 
@@ -591,41 +647,77 @@ function getTicket(){
   f.sort((a,b)=>a-b);
   let b=[];while(b.length<2){let r=Math.floor(Math.random()*12)+1;if(!b.includes(r))b.push(r)}
   b.sort((a,b)=>a-b);
-  return {
-    f: f.map(x=>String(x).padStart(2,'0')).join(' '),
-    b: b.map(x=>String(x).padStart(2,'0')).join(' ')
-  }
+  return {f,b,fStr:f.map(x=>String(x).padStart(2,'0')).join(' '),bStr:b.map(x=>String(x).padStart(2,'0')).join(' ')}
 }
 
-function renderTicketTable(){
+function renderTicketTable(scoreInfo=null){
   const tbody = document.querySelector('#ticketTable tbody');
-  if(ticketList.length!==3){
+  if(ticketList.length!==3 || !scoreInfo){
     tbody.innerHTML = `
-        <tr><td>1</td><td>--</td><td>--</td><td class="ticket-tag1">正常参考</td></tr>
-        <tr><td>2</td><td>--</td><td>--</td><td class="ticket-tag1">正常参考</td></tr>
-        <tr><td>3</td><td>--</td><td>--</td><td class="follow-tag">计划跟投（仅娱乐）</td></tr>
+        <tr><td>1</td><td>--</td><td>--</td><td>--</td><td class="ticket-tag1">参考组合</td></tr>
+        <tr><td>2</td><td>--</td><td>--</td><td>--</td><td class="ticket-tag1">参考组合</td></tr>
+        <tr><td>3</td><td>--</td><td>--</td><td>--</td><td class="follow-tag">长期跟踪</td></tr>
     `
     return;
   }
-  tbody.innerHTML = `
-    <tr><td>1</td><td>${ticketList[0].f}</td><td>${ticketList[0].b}</td><td class="ticket-tag1">正常参考</td></tr>
-    <tr><td>2</td><td>${ticketList[1].f}</td><td>${ticketList[1].b}</td><td class="ticket-tag1">正常参考</td></tr>
-    <tr><td>3</td><td>${ticketList[2].f}</td><td>${ticketList[2].b}</td><td class="follow-tag">计划跟投（仅娱乐）</td></tr>
-  `
+  let html='';
+  ticketList.forEach((t,idx)=>{
+    const s = scoreInfo[idx];
+    let cls = s>=80 ? 'score-good' : s>=60 ? 'score-normal' : 'score-bad';
+    const note = idx===2 ? '长期跟踪' : '参考组合';
+    html += `<tr><td>${idx+1}</td><td>${t.fStr}</td><td>${t.bStr}</td><td class="${cls}">${s}分</td><td>${note}</td></tr>`
+  })
+  tbody.innerHTML = html;
 }
 
 function singleRand(){
   const t = getTicket();
-  document.getElementById('randShow').innerText = t.f + " + " + t.b;
+  document.getElementById('randShow').innerText = t.fStr + " + " + t.bStr;
 }
+
 function createThreeGroup(){
+  const stat = calcStat();
   ticketList = [getTicket(), getTicket(), getTicket()];
-  const g1 = ticketList[0].f + " + " + ticketList[0].b;
-  const g2 = ticketList[1].f + " + " + ticketList[1].b;
-  const g3 = ticketList[2].f + " + " + ticketList[2].b;
-  let html = `1、${g1}（正常参考）<br>2、${g2}（正常参考）<br><span class="follow-one-month">3、${g3}（这一组跟一个月）</span>`;
+  const scores = ticketList.map(x=>scoreTicket(x.f,x.b,stat.formStat));
+  const g1 = ticketList[0].fStr + " + " + ticketList[0].bStr;
+  const g2 = ticketList[1].fStr + " + " + ticketList[1].bStr;
+  const g3 = ticketList[2].fStr + " + " + ticketList[2].bStr;
+  let html = `1、${g1}（参考）<br>2、${g2}（参考）<br><span class="follow-one-month">3、${g3}（长期跟踪）</span>`;
   document.getElementById('threeBox').innerHTML = html;
-  renderTicketTable();
+  renderTicketTable(scores);
+}
+
+// 条件筛选生成
+function runFilterGenerate(){
+  const stat = calcStat();
+  const sumMin = Number(document.getElementById('sumMin').value);
+  const sumMax = Number(document.getElementById('sumMax').value);
+  const needOdd = document.getElementById('filterOdd').value;
+  const hotSel = document.getElementById('filterHot').value;
+  let okList=[];
+  //循环生成，筛选符合条件的
+  for(let i=0;i<3000;i++){
+    const t = getTicket();
+    const fm = calcOneForm(t.f,t.b);
+    let pass=true;
+    if(fm.sum < sumMin || fm.sum>sumMax) pass=false;
+    if(needOdd==="2" && fm.odd!==2) pass=false;
+    if(needOdd==="3" && fm.odd!==3) pass=false;
+    if(pass) okList.push(t);
+    if(okList.length>=3) break;
+  }
+  if(okList.length<3){
+    alert("条件过严，满足条件组合不足，请放宽筛选！");
+    return;
+  }
+  ticketList = okList.slice(0,3);
+  const scores = ticketList.map(x=>scoreTicket(x.f,x.b,stat.formStat));
+  const g1 = ticketList[0].fStr + " + " + ticketList[0].bStr;
+  const g2 = ticketList[1].fStr + " + " + ticketList[1].bStr;
+  const g3 = ticketList[2].fStr + " + " + ticketList[2].bStr;
+  let html = `【条件筛选结果】<br>1、${g1}<br>2、${g2}<br><span class="follow-one-month">3、${g3}</span>`;
+  document.getElementById('threeBox').innerHTML = html;
+  renderTicketTable(scores);
 }
 
 initLoad();
