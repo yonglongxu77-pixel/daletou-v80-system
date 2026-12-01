@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
-<title>大乐透研究系统 V10.0【修复版】</title>
+<title>大乐透研究系统 V10.1【批量导入修复版｜支持100期】</title>
 <style>
   :root{
     --bg:#0f1118;
@@ -47,7 +47,7 @@
   .tip{font-size:11px;color:var(--muted);margin-bottom:6px}
 
   textarea{
-    width:100%;min-height:90px;
+    width:100%;min-height:120px;
     background:#141822;color:#fff;
     border:1px solid var(--line);border-radius:8px;
     padding:9px;font-size:12px;outline:none;resize:vertical;
@@ -202,8 +202,8 @@
 </head>
 <body>
 <div class="header">
-  <h1>大乐透研究系统 V10.0【修复版】</h1>
-  <p>离线本地统计｜手动录入优先｜冷热/遗漏/形态打分模型</p>
+  <h1>大乐透研究系统 V10.1【批量导入修复｜支持100期】</h1>
+  <p>离线本地统计｜手动录入+大批量导入｜冷热/遗漏/形态打分模型</p>
   <div class="danger-tip">⚠️重要声明：彩票开奖完全独立随机，本系统仅用于历史数据统计、形态复盘娱乐，指标打分不能预测开奖，理性购彩！</div>
 </div>
 
@@ -219,7 +219,7 @@
 </div>
 
 <div class="panel">
-  <h3>📝 手动录入开奖（核心）</h3>
+  <h3>📝 手动录入开奖</h3>
   <div class="tip">填写期号、前区5个(1-35)、后区2个(1-12)，号码不能重复</div>
   <div class="input-row">
     <input class="period-input" id="period" placeholder="期号">
@@ -240,7 +240,7 @@
 </div>
 
 <div class="panel">
-  <h3>🔍高级筛选条件（推荐用）</h3>
+  <h3>🔍高级筛选条件</h3>
   <div class="filter-row">
     <span style="font-size:12px">奇偶：</span>
     <select id="filterOdd">
@@ -265,15 +265,15 @@
       <option value="cold">偏冷号</option>
     </select>
   </div>
-  <div class="tip">录入数据、分析完成后，再点【条件筛选生成】输出推荐组合</div>
+  <div class="tip">✅一次性粘贴最多100期，导入成功后点【开始深度分析】</div>
 </div>
 
 <div class="panel">
-  <h3>📥批量导入（多条一次性录入） & 历史记录</h3>
-  <div class="tip">一行一期，示例：26043 | 01 02 03 04 05 | 01 02</div>
+  <h3>📥批量导入（支持100期） & 历史记录</h3>
+  <div class="tip">一行一期，格式示例：26043 | 01 02 03 04 05 | 01 02</div>
   <textarea id="dataIn"></textarea>
   <div class="btn-row">
-    <button class="b-blue" onclick="batchImport()">批量追加导入</button>
+    <button class="b-blue" onclick="batchImport()">批量追加导入（重点！）</button>
     <button class="b-gray" onclick="exportData()">导出全部文本备份</button>
   </div>
   <div class="data-list-panel" id="dataListBox">
@@ -288,7 +288,7 @@
 </div>
 
 <div class="panel">
-  <h3>📊 全维度分析报告（V10.0模型）</h3>
+  <h3>📊 全维度分析报告（V10.1模型）</h3>
   <div class="formula-text" id="reportBox">录入开奖数据，点【开始深度分析】生成：和值、跨度、奇偶、大小、012路、质合、遗漏等级、形态频率</div>
   <div class="hotcold-text" id="hotColdText"></div>
   <h4 style="margin:8px 0 4px;font-size:13px;color:#93c5fd">前区号码统计</h4>
@@ -323,13 +323,11 @@
 </div>
 
 <script>
-const STORAGE_KEY = "daletou_v10_data";
+const STORAGE_KEY = "daletou_v101_data";
 let dataList = [];
 let ticketList = [];
-//质数表 1-35
 const primeSet = new Set([2,3,5,7,11,13,17,19,23,29,31]);
 
-// 安全读取本地存储
 function safeLoadStorage(){
   try{
     const saved = localStorage.getItem(STORAGE_KEY);
@@ -337,17 +335,16 @@ function safeLoadStorage(){
       dataList = JSON.parse(saved);
     }
   }catch(e){
-    alert("本地存储读取异常，已清空数据重新开始");
+    alert("本地存储读取异常，清空重来");
     dataList = [];
   }
 }
-//安全保存
 function safeSaveStorage(){
   try{
     localStorage.setItem(STORAGE_KEY, JSON.stringify(dataList));
     return true;
   }catch(e){
-    alert("⚠️保存失败！请关闭无痕/隐私模式，允许浏览器存储网站数据");
+    alert("⚠️保存失败！关闭无痕窗口！");
     return false;
   }
 }
@@ -376,13 +373,9 @@ function renderDataList(){
 
 function clearLocal(){
   if(!confirm("确定清空所有历史开奖数据？不可恢复！"))return;
-  try{
-    localStorage.removeItem(STORAGE_KEY);
-  }catch(e){}
-  dataList = [];
-  ticketList = [];
-  renderAll();
-  renderDataList();
+  try{localStorage.removeItem(STORAGE_KEY);}catch(e){}
+  dataList = []; ticketList = [];
+  renderAll(); renderDataList();
   document.getElementById('randShow').innerText = '-- -- -- -- -- + -- --';
   document.getElementById('threeBox').innerHTML = '先录入历史开奖，深度分析完成后再生成推荐<br>2组常规参考，1组长期跟踪';
   renderTicketTable();
@@ -393,25 +386,47 @@ function parseLine(line){
   line = line.trim();
   if(!line)return null;
   let p = line.split('|').map(x=>x.trim()).filter(x=>x);
+  if(p.length!==3) return null;
   const pid = p[0];
   const front = p[1].split(/\s+/).map(Number);
   const back = p[2].split(/\s+/).map(Number);
-  if(front.length===5 && back.length===2) return {pid, f:front, b:back};
+  if(front.length===5 && back.length===2){
+    front.sort((a,b)=>a-b);
+    back.sort((a,b)=>a-b);
+    return {pid, f:front, b:back};
+  }
   return null;
 }
 
+//【重点修复批量导入】增加去重、统计
 function batchImport(){
   let txt = document.getElementById('dataIn').value.trim();
   if(!txt) return alert("粘贴开奖数据到输入框");
   const lines = txt.split('\n').filter(t=>t.trim());
   let add=0;
+  let skip=0;
+  // 已有期号集合，用来去重
+  const existPid = new Set(dataList.map(r=>r.pid));
   for(let l of lines){
     const r = parseLine(l);
-    if(r){ dataList.push(r); add++; }
+    if(r){
+      if(existPid.has(r.pid)){
+        skip++;
+      }else{
+        dataList.push(r);
+        existPid.add(r.pid);
+        add++;
+      }
+    }
   }
+  // 按期号升序排序
+  dataList.sort((a,b)=>{
+    return a.pid.localeCompare(b.pid);
+  })
   if(safeSaveStorage()){
-    renderAll(); renderDataList();
-    alert(`✅成功追加 ${add} 条开奖记录`);
+    renderAll();
+    renderDataList();
+    alert(`✅批量导入完成！新增：${add} 期，跳过重复：${skip} 期\n现在直接点【开始深度分析】跑100期统计！`);
     document.getElementById('dataIn').value='';
   }
 }
@@ -425,10 +440,14 @@ function addOneRecord(){
   for(let n of b) if(isNaN(n)||n<1||n>12){alert("后区号码必须是1-12");return}
   if(new Set(f).size!==5 || new Set(b).size!==2){alert("号码不能重复！");return}
   f.sort((a,b)=>a-b);b.sort((a,b)=>a-b);
+  // 单条录入也去重
+  const has = dataList.some(x=>x.pid===pid);
+  if(has) return alert("该期号已经存在，请勿重复录入");
   dataList.push({pid,f,b});
+  dataList.sort((a,b)=>a.pid.localeCompare(b.pid));
   if(safeSaveStorage()){
     renderAll(); renderDataList();
-    alert("✅本期开奖保存成功！可以继续录入或者点深度分析");
+    alert("✅本期开奖保存成功！");
     document.querySelectorAll('.num-input,.period-input').forEach(el=>el.value='');
   }
 }
@@ -469,7 +488,6 @@ function drawTable(){
   box.innerHTML = html;
 }
 
-// 核心高级统计：遗漏、平均遗漏、最大遗漏
 function calcAdvancedStat(){
   const fInfo = {};
   const bInfo = {};
@@ -612,12 +630,11 @@ function renderAll(){
 }
 
 function runAnalyse(){
-  if(dataList.length < 5){
-    alert("⚠️录入数据太少！至少录入5期以上，分析才有参考意义");
-    return;
+  if(dataList.length < 10){
+    alert("⚠️建议至少录入10期以上，100期数据效果最好！");
   }
   renderAll();
-  alert("✅ V10.0深度分析完成！冷热、遗漏、形态全部计算完成，现在可以生成推荐号码");
+  alert(`✅深度分析完成！一共加载 ${dataList.length} 期开奖数据，冷热遗漏全部计算完成！现在可以生成推荐`);
 }
 
 function getTicket(){
@@ -654,8 +671,8 @@ function singleRand(){
 }
 
 function createThreeGroup(){
-  if(dataList.length<5){
-    alert("数据不足，没有历史形态参考，先录入开奖、深度分析！");
+  if(dataList.length<10){
+    alert("数据偏少，建议录入100期后再生成参考！");
     return;
   }
   const stat = calcStat();
@@ -670,8 +687,8 @@ function createThreeGroup(){
 }
 
 function runFilterGenerate(){
-  if(dataList.length<5){
-    alert("数据不足，先录入开奖、深度分析！");
+  if(dataList.length<10){
+    alert("数据偏少，建议录入100期后再生成参考！");
     return;
   }
   const stat = calcStat();
