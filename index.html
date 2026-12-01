@@ -1,530 +1,327 @@
-<!DOCTYPE html>
-<html lang="zh-CN">
-<head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
-<title>大乐透数据分析 V10.3 增强完整版</title>
-<style>
-*{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,"Microsoft YaHei",sans-serif;-webkit-tap-highlight-color:transparent}
-body{background:#0f1118;color:#e8ebf2;padding:12px}
-.panel{background:#171b26;border:1px solid #303648;border-radius:12px;padding:14px;margin-bottom:12px}
-h3{font-size:16px;margin-bottom:8px;color:#ffffff}
-.tip{font-size:12px;color:#949ba8;margin-bottom:8px;line-height:1.4}
-.danger{color:#fca5a5;font-weight:500}
-textarea{width:100%;min-height:120px;background:#141822;color:#fff;border:1px solid #303648;border-radius:8px;padding:10px;font-size:13px;outline:none;resize:vertical}
-input{padding:8px;border-radius:7px;border:1px solid #303648;background:#141822;color:#fff;text-align:center;font-size:13px}
-select{padding:8px;border-radius:7px;border:1px solid #303648;background:#141822;color:#fff;font-size:13px}
-button{padding:10px 12px;border:none;border-radius:8px;color:#fff;font-size:13px;margin:4px;cursor:pointer;font-weight:500}
-.btn-blue{background:#2563eb}
-.btn-green{background:#16a34a}
-.btn-orange{background:#f97316}
-.btn-gray{background:#444959}
-.btn-red{background:#dc2626}
-.btn-purple{background:#9333ea}
-.table-wrap{overflow-x:auto;background:#141822;border-radius:8px;padding:6px;margin-top:8px}
-table{border-collapse:collapse;width:100%}
-th,td{border:1px solid #303648;text-align:center;padding:6px 4px;font-size:12px}
-th{background:#202533;color:#cbd5e1}
-.ball{display:inline-block;width:18px;height:18px;border-radius:50%;font-size:10px;line-height:18px;color:#fff;font-weight:bold}
-.ball-f{background:#3b82f6}
-.ball-b{background:#22c55e}
-.tag-hot{background:rgba(59,130,246,0.2);color:#93c5fd;padding:2px 4px;border-radius:4px}
-.tag-warm{background:rgba(168,85,247,0.2);color:#d8b4fe;padding:2px 4px;border-radius:4px}
-.tag-cold{background:rgba(239,68,68,0.2);color:#fca5a5;padding:2px 4px;border-radius:4px}
-.tag-frozen{background:rgba(100,116,139,0.2);color:#cbd5e1;padding:2px 4px}
-.data-list{max-height:220px;overflow-y:auto;margin-top:8px;background:#141822;border-radius:8px;padding:6px}
-.data-item{padding:5px 4px;border-bottom:1px solid #242938;font-size:12px;display:flex;justify-content:space-between;align-items:center}
-.res-box{background:#141822;border-radius:8px;padding:10px;margin-top:8px;line-height:1.7;font-size:13px;white-space:pre-line}
-.flex-row{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:6px 0}
-</style>
-</head>
-<body>
-<div class="panel">
-    <h3>📌 重要提示</h3>
-    <div class="tip danger">⚠️彩票开奖完全独立随机！本工具仅历史数据统计娱乐，自动参考方案是按统计规则组合，不存在预测准确率，请理性购彩！</div>
-    <div class="tip">批量导入格式：一行一期，示例：26001 | 01 04 09 18 32 | 03 08</div>
-</div>
+可以。先做一个能直接运行的完整原型：支持手动录入、批量导入 100 期或更多、校验数据、删除记录、下载数据，以及前后区频次和遗漏分析。分析只描述历史数据，不预测未来开奖结果。
 
-<div class="panel">
-    <h3>📥 批量导入（支持100期）</h3>
-    <textarea id="importText" placeholder="粘贴开奖数据，一行一条"></textarea>
-    <div>
-        <button class="btn-blue" onclick="batchImport()">批量导入追加</button>
-        <button class="btn-gray" onclick="exportAll()">导出全部备份</button>
-        <button class="btn-gray" onclick="exportCSV()">导出CSV(Excel打开)</button>
-    </div>
-    <div class="data-list" id="dataListBox">
-        <div class="tip">暂无开奖数据</div>
-    </div>
-</div>
+把下面代码保存为 `app.py`：
 
-<div class="panel">
-    <h3>✏️ 单条手动录入 / 修改</h3>
-    <div style="display:flex;gap:5px;flex-wrap:wrap;margin:8px 0">
-        <input id="qishu" placeholder="期号" style="width:70px">
-        <input id="f1" placeholder="前1" style="width:45px">
-        <input id="f2" placeholder="前2" style="width:45px">
-        <input id="f3" placeholder="前3" style="width:45px">
-        <input id="f4" placeholder="前4" style="width:45px">
-        <input id="f5" placeholder="前5" style="width:45px">
-        <input id="b1" placeholder="后1" style="width:45px">
-        <input id="b2" placeholder="后2" style="width:45px">
-    </div>
-    <div>
-        <button class="btn-green" onclick="addOne()">添加单期</button>
-        <button class="btn-orange" onclick="runAnalyse()">开始统计分析</button>
-        <button class="btn-red" onclick="clearAll()">清空全部数据</button>
-    </div>
-</div>
+```python
+import io
+import sqlite3
+from pathlib import Path
 
-<div class="panel">
-    <h3>⚙️ 号码条件筛选器</h3>
-    <div class="flex-row">
-        <span>前区和值：</span>
-        <input id="sumMin" placeholder="最小" style="width:60px">
-        <span>~</span>
-        <input id="sumMax" placeholder="最大" style="width:60px">
-    </div>
-    <div class="flex-row">
-        <span>奇偶比：</span>
-        <select id="oddRatio">
-            <option value="">不限</option>
-            <option value="5:0">5:0</option>
-            <option value="4:1">4:1</option>
-            <option value="3:2">3:2</option>
-            <option value="2:3">2:3</option>
-            <option value="1:4">1:4</option>
-            <option value="0:5">0:5</option>
-        </select>
-        <span>连号数量：</span>
-        <select id="lianCnt">
-            <option value="">不限</option>
-            <option value="0">无连号</option>
-            <option value="1">一组2连</option>
-            <option value="2">两组2连/3连</option>
-        </select>
-        <label><input type="checkbox" id="excludeLast">排除上期重号</label>
-    </div>
-    <div>
-        <button class="btn-purple" onclick="filterAndGen()">按条件生成号码</button>
-    </div>
-    <div class="res-box" id="filterRes">筛选结果会显示在这里</div>
-</div>
+import pandas as pd
+import streamlit as st
 
-<div class="panel">
-    <h3>🎲 多思路自动参考方案</h3>
-    <div class="res-box" id="refBox">点击【生成参考方案】</div>
-    <div>
-        <button class="btn-orange" onclick="genReferencePlan()">生成参考方案</button>
-        <button class="btn-blue" onclick="randOne()">随机一注</button>
-        <button class="btn-blue" onclick="randThree()">生成三注</button>
-    </div>
-</div>
+DB_PATH = Path("lotto.db")
+CSV_COLUMNS = [
+    "期号",
+    "前区1", "前区2", "前区3", "前区4", "前区5",
+    "后区1", "后区2",
+]
+FRONT_COLUMNS = [f"前区{i}" for i in range(1, 6)]
+BACK_COLUMNS = [f"后区{i}" for i in range(1, 3)]
+NUMBER_COLUMNS = FRONT_COLUMNS + BACK_COLUMNS
 
-<div class="panel">
-    <h3>📈 走势图</h3>
-    <div class="table-wrap" id="chartBox"></div>
-</div>
 
-<div class="panel">
-    <h3>📊 前区统计（1-35）+五区分区</h3>
-    <div class="tip">分区：A(1-7) B(8-14) C(15-21) D(22-28) E(29-35)</div>
-    <div class="table-wrap">
-        <table id="frontTable">
-            <thead><tr><th>号码</th><th>分区</th><th>开出次数</th><th>当前遗漏</th><th>平均遗漏</th><th>状态</th></tr></thead>
-            <tbody></tbody>
-        </table>
-    </div>
-</div>
+# ---------- 数据库 ----------
+def connect_db():
+    conn = sqlite3.connect(DB_PATH)
+    conn.execute("""
+        CREATE TABLE IF NOT EXISTS draws (
+            issue TEXT PRIMARY KEY,
+            f1 INTEGER NOT NULL,
+            f2 INTEGER NOT NULL,
+            f3 INTEGER NOT NULL,
+            f4 INTEGER NOT NULL,
+            f5 INTEGER NOT NULL,
+            b1 INTEGER NOT NULL,
+            b2 INTEGER NOT NULL
+        )
+    """)
+    return conn
 
-<div class="panel">
-    <h3>📊 后区统计（1-12）</h3>
-    <div class="table-wrap">
-        <table id="backTable">
-            <thead><tr><th>号码</th><th>开出次数</th><th>当前遗漏</th><th>平均遗漏</th><th>状态</th></tr></thead>
-            <tbody></tbody>
-        </table>
-    </div>
-</div>
 
-<script>
-const STORAGE_KEY = "daletou_v103";
-let dataList = [];
-let frontStat = {};
-let backStat = {};
+def load_data():
+    with connect_db() as conn:
+        df = pd.read_sql_query(
+            """
+            SELECT issue AS 期号,
+                   f1 AS 前区1, f2 AS 前区2, f3 AS 前区3,
+                   f4 AS 前区4, f5 AS 前区5,
+                   b1 AS 后区1, b2 AS 后区2
+            FROM draws
+            """,
+            conn,
+        )
+    if not df.empty:
+        df["期号"] = df["期号"].astype(str)
+    return df
 
-// 读取本地存储
-function loadData(){
-    try{
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if(raw) dataList = JSON.parse(raw);
-    }catch(e){
-        alert("读取存储异常，数据清空");
-        dataList = [];
-    }
-    renderList();
-}
-function saveData(){
-    try{
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(dataList));
-        return true;
-    }catch(e){
-        alert("保存失败！不要用无痕窗口");
-        return false;
-    }
-}
 
-// 渲染列表（带删除按钮）
-function renderList(){
-    const box = document.getElementById("dataListBox");
-    if(dataList.length === 0){
-        box.innerHTML = `<div class="tip">暂无开奖数据</div>`;
-        return;
-    }
-    let html = "";
-    dataList.forEach((item,idx)=>{
-        const f = item.f.map(x=>String(x).padStart(2,'0')).join(" ");
-        const b = item.b.map(x=>String(x).padStart(2,'0')).join(" ");
-        html += `<div class="data-item">
-            <span>${item.pid} | ${f} | ${b}</span>
-            <button class="btn-red" style="padding:3px 6px;font-size:11px" onclick="delItem(${idx})">删除</button>
-        </div>`;
-    })
-    box.innerHTML = html;
-}
-function delItem(idx){
-    if(!confirm("确定删除这条？")) return;
-    dataList.splice(idx,1);
-    saveData();
-    renderList();
-}
+def save_draw(issue, front, back):
+    with connect_db() as conn:
+        conn.execute(
+            """
+            INSERT INTO draws (issue, f1, f2, f3, f4, f5, b1, b2)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+            """,
+            (issue, *front, *back),
+        )
 
-// 解析单行
-function parseLine(line){
-    line = line.trim();
-    if(!line) return null;
-    const arr = line.split("|").map(x=>x.trim()).filter(x=>x);
-    if(arr.length !== 3) return null;
-    const pid = arr[0];
-    const front = arr[1].split(/\s+/).map(Number);
-    const back = arr[2].split(/\s+/).map(Number);
-    if(front.length !==5 || back.length!==2) return null;
-    front.sort((a,b)=>a-b);
-    back.sort((a,b)=>a-b);
-    return {pid, f:front, b:back};
-}
 
-// 批量导入
-function batchImport(){
-    try{
-        const txt = document.getElementById("importText").value.trim();
-        if(!txt){alert("请粘贴数据");return;}
-        const lines = txt.split("\n").filter(t=>t.trim());
-        const existPid = new Set(dataList.map(r=>r.pid));
-        let add=0, skip=0, err=0;
-        for(let l of lines){
-            const rec = parseLine(l);
-            if(!rec){err++;continue;}
-            if(existPid.has(rec.pid)){skip++;continue;}
-            dataList.push(rec);
-            existPid.add(rec.pid);
-            add++;
-        }
-        dataList.sort((a,b)=>a.pid.localeCompare(b.pid));
-        saveData();
-        renderList();
-        alert(`导入完成：新增${add}期，跳过重复${skip}期，格式错误${err}行`);
-        document.getElementById("importText").value="";
-    }catch(e){
-        alert("导入出错："+e.message);
-    }
-}
+def delete_draw(issue):
+    with connect_db() as conn:
+        conn.execute("DELETE FROM draws WHERE issue = ?", (issue,))
 
-// 单条添加
-function addOne(){
-    try{
-        const pid = document.getElementById("qishu").value.trim();
-        const f = [+document.getElementById("f1").value,+document.getElementById("f2").value,+document.getElementById("f3").value,+document.getElementById("f4").value,+document.getElementById("f5").value];
-        const b = [+document.getElementById("b1").value,+document.getElementById("b2").value];
-        if(!pid){alert("填写期号");return;}
-        for(let n of f) if(isNaN(n)||n<1||n>35){alert("前区1-35");return;}
-        for(let n of b) if(isNaN(n)||n<1||n>12){alert("后区1-12");return;}
-        if(new Set(f).size!==5 || new Set(b).size!==2){alert("号码不能重复");return;}
-        f.sort((a,b)=>a-b);b.sort((a,b)=>a-b);
-        if(dataList.some(x=>x.pid===pid)){alert("该期已存在");return;}
-        dataList.push({pid,f,b});
-        dataList.sort((a,b)=>a.pid.localeCompare(b.pid));
-        saveData();
-        renderList();
-        alert("保存成功");
-        document.querySelectorAll("input").forEach(el=>el.value="");
-    }catch(e){
-        alert("录入出错："+e.message);
-    }
-}
 
-// 清空
-function clearAll(){
-    if(!confirm("确定清空所有数据？不可恢复")) return;
-    dataList=[];
-    localStorage.removeItem(STORAGE_KEY);
-    renderList();
-    document.getElementById("chartBox").innerHTML="";
-    document.querySelector("#frontTable tbody").innerHTML="";
-    document.querySelector("#backTable tbody").innerHTML="";
-    document.getElementById("refBox").innerText="点击【生成参考方案】";
-    document.getElementById("filterRes").innerText="筛选结果会显示在这里";
-    alert("已清空");
-}
+def import_draws(df):
+    rows = []
+    for _, row in df.iterrows():
+        rows.append((
+            str(row["期号"]).strip(),
+            *[int(row[col]) for col in FRONT_COLUMNS],
+            *[int(row[col]) for col in BACK_COLUMNS],
+        ))
 
-// 导出文本备份
-function exportAll(){
-    try{
-        let out = "";
-        dataList.forEach(r=>{
-            const f = r.f.map(x=>String(x).padStart(2,'0')).join(" ");
-            const b = r.b.map(x=>String(x).padStart(2,'0')).join(" ");
-            out += `${r.pid} | ${f} | ${b}\n`;
-        })
-        navigator.clipboard.writeText(out);
-        alert("全部数据复制到剪贴板，可以备份");
-    }catch(e){
-        alert("导出失败："+e.message);
-    }
-}
-// 导出CSV
-function exportCSV(){
-    try{
-        let csv = "期号,前区1,前区2,前区3,前区4,前区5,后区1,后区2\n";
-        dataList.forEach(r=>{
-            csv += `${r.pid},${r.f.join(",")},${r.b.join(",")}\n`;
-        })
-        const blob = new Blob([csv],{type:"text/csv;charset=utf-8"});
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement("a");
-        a.href = url;
-        a.download = "大乐透数据.csv";
-        a.click();
-        URL.revokeObjectURL(url);
-    }catch(e){
-        alert("CSV导出失败："+e.message);
-    }
-}
+    with connect_db() as conn:
+        conn.executemany(
+            """
+            INSERT INTO draws (issue, f1, f2, f3, f4, f5, b1, b2)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+            """,
+            rows,
+        )
 
-// 绘制走势图
-function drawChart(){
-    const box = document.getElementById("chartBox");
-    if(dataList.length===0){box.innerHTML="<div class='tip'>暂无数据</div>";return;}
-    let html = "<table><thead><tr><th>号</th>";
-    dataList.forEach(d=>html+=`<th>${d.pid}</th>`);
-    html += "</tr></thead><tbody>";
-    for(let n=1;n<=35;n++){
-        html += `<tr><th>${String(n).padStart(2,'0')}</th>`;
-        dataList.forEach(d=>{
-            if(d.f.includes(n)) html += `<td><span class="ball ball-f">${String(n).padStart(2,'0')}</span></td>`;
-            else html += `<td></td>`;
-        })
-        html += "</tr>";
-    }
-    html += `<tr style="height:4px;background:#222"><td colspan="${dataList.length+1}"></td></tr>`;
-    for(let n=1;n<=12;n++){
-        html += `<tr><th>${String(n).padStart(2,'0')}</th>`;
-        dataList.forEach(d=>{
-            if(d.b.includes(n)) html += `<td><span class="ball ball-b">${String(n).padStart(2,'0')}</span></td>`;
-            else html += `<td></td>`;
-        })
-        html += "</tr>";
-    }
-    html += "</tbody></table>";
-    box.innerHTML = html;
-}
 
-// 获取分区
-function getZone(num){
-    if(num<=7) return "A";
-    if(num<=14) return "B";
-    if(num<=21) return "C";
-    if(num<=28) return "D";
-    return "E";
-}
+# ---------- 校验与统计 ----------
+def validate_draw(issue, front, back):
+    if not issue.strip():
+        return "请填写期号。"
+    if len(set(front)) != 5:
+        return "前区 5 个号码不能重复。"
+    if any(n < 1 or n > 35 for n in front):
+        return "前区号码必须在 1–35 之间。"
+    if len(set(back)) != 2:
+        return "后区 2 个号码不能重复。"
+    if any(n < 1 or n > 12 for n in back):
+        return "后区号码必须在 1–12 之间。"
+    return None
 
-// 统计遗漏冷热
-function calcStat(){
-    frontStat = {};
-    backStat = {};
-    for(let i=1;i<=35;i++) frontStat[i]={cnt:0,miss:0,hist:[],last:-1,zone:getZone(i)};
-    for(let i=1;i<=12;i++) backStat[i]={cnt:0,miss:0,hist:[],last:-1};
-    for(let idx=0;idx<dataList.length;idx++){
-        const rec = dataList[idx];
-        for(let n=1;n<=35;n++){
-            if(rec.f.includes(n)){
-                frontStat[n].cnt++;
-                if(frontStat[n].last !== -1) frontStat[n].hist.push(idx - frontStat[n].last - 1);
-                frontStat[n].last = idx;
-                frontStat[n].miss = 0;
-            }else{
-                frontStat[n].miss++;
-            }
-        }
-        for(let n=1;n<=12;n++){
-            if(rec.b.includes(n)){
-                backStat[n].cnt++;
-                if(backStat[n].last !== -1) backStat[n].hist.push(idx - backStat[n].last - 1);
-                backStat[n].last = idx;
-                backStat[n].miss = 0;
-            }else{
-                backStat[n].miss++;
-            }
-        }
-    }
-    // 前区表格
-    let fHtml = "";
-    Object.entries(frontStat).forEach(([k,v])=>{
-        const avg = v.hist.length ? (v.hist.reduce((s,x)=>s+x,0)/v.hist.length).toFixed(1) : "--";
-        let tag = "tag-warm";
-        let txt = "温";
-        if(avg!=="--"){
-            const av = Number(avg);
-            if(v.miss < av*0.6) {tag="tag-hot";txt="热";}
-            else if(v.miss < av*1.1) {tag="tag-warm";txt="温";}
-            else if(v.miss < av*1.8) {tag="tag-cold";txt="冷";}
-            else {tag="tag-frozen";txt="冻";}
-        }
-        fHtml += `<tr><td>${String(k).padStart(2,'0')}</td><td>${v.zone}</td><td>${v.cnt}</td><td>${v.miss}</td><td>${avg}</td><td><span class="${tag}">${txt}</span></td></tr>`;
-    })
-    document.querySelector("#frontTable tbody").innerHTML = fHtml;
-    // 后区表格
-    let bHtml = "";
-    Object.entries(backStat).forEach(([k,v])=>{
-        const avg = v.hist.length ? (v.hist.reduce((s,x)=>s+x,0)/v.hist.length).toFixed(1) : "--";
-        let tag = "tag-warm";
-        let txt = "温";
-        if(avg!=="--"){
-            const av = Number(avg);
-            if(v.miss < av*0.6) {tag="tag-hot";txt="热";}
-            else if(v.miss < av*1.1) {tag="tag-warm";txt="温";}
-            else if(v.miss < av*1.8) {tag="tag-cold";txt="冷";}
-            else {tag="tag-frozen";txt="冻";}
-        }
-        bHtml += `<tr><td>${String(k).padStart(2,'0')}</td><td>${v.cnt}</td><td>${v.miss}</td><td>${avg}</td><td><span class="${tag}">${txt}</span></td></tr>`;
-    })
-    document.querySelector("#backTable tbody").innerHTML = bHtml;
-}
 
-// 开始分析
-function runAnalyse(){
-    try{
-        if(dataList.length<10){
-            alert("数据偏少，建议至少10期，100期效果更好");
-        }
-        drawChart();
-        calcStat();
-        alert(`✅分析完成，一共${dataList.length}期数据`);
-    }catch(e){
-        alert("分析报错："+e.message);
-    }
-}
+def validate_csv(df, existing_issues):
+    missing = [col for col in CSV_COLUMNS if col not in df.columns]
+    if missing:
+        return None, f"CSV 缺少列：{', '.join(missing)}"
 
-// 基础随机一注
-function getOneTicket(){
-    let f=[];
-    while(f.length<5){
-        let r = Math.floor(Math.random()*35)+1;
-        if(!f.includes(r)) f.push(r);
-    }
-    f.sort((a,b)=>a-b);
-    let b=[];
-    while(b.length<2){
-        let r = Math.floor(Math.random()*12)+1;
-        if(!b.includes(r)) b.push(r);
-    }
-    b.sort((a,b)=>a-b);
-    return {f,b};
-}
-function randOne(){
-    const t = getOneTicket();
-    const fStr = t.f.map(x=>String(x).padStart(2,'0')).join(" ");
-    const bStr = t.b.map(x=>String(x).padStart(2,'0')).join(" ");
-    document.getElementById("refBox").innerText = fStr + " + " + bStr;
-}
-function randThree(){
-    let s = "";
-    for(let i=0;i<3;i++){
-        const t = getOneTicket();
-        const fStr = t.f.map(x=>String(x).padStart(2,'0')).join(" ");
-        const bStr = t.b.map(x=>String(x).padStart(2,'0')).join(" ");
-        s += `${i+1}. ${fStr} + ${bStr}\n`;
-    }
-    document.getElementById("refBox").innerText = s;
-}
+    df = df[CSV_COLUMNS].copy()
+    df["期号"] = df["期号"].astype(str).str.strip()
 
-// ===== 多思路参考方案核心 =====
-function getHotNums(count=10){
-    const arr = Object.entries(frontStat).sort((a,b)=>b[1].cnt - a[1].cnt);
-    return arr.slice(0,count).map(x=>+x[0]);
-}
-function getColdNums(count=10){
-    const arr = Object.entries(frontStat).sort((a,b)=>b[1].miss - a[1].miss);
-    return arr.slice(0,count).map(x=>+x[0]);
-}
-function getBackHot(){
-    const arr = Object.entries(backStat).sort((a,b)=>b[1].cnt - a[1].cnt);
-    return arr.slice(0,4).map(x=>+x[0]);
-}
-function getBackCold(){
-    const arr = Object.entries(backStat).sort((a,b)=>b[1].miss - a[1].miss);
-    return arr.slice(0,4).map(x=>+x[0]);
-}
-function pickFromPool(pool,num=5){
-    let res=[];
-    let tmp = [...pool];
-    while(res.length<num && tmp.length>0){
-        let idx = Math.floor(Math.random()*tmp.length);
-        res.push(tmp.splice(idx,1)[0]);
-    }
-    res.sort((a,b)=>a-b);
-    return res;
-}
-function genReferencePlan(){
-    if(dataList.length <10){
-        alert("数据不足，至少10期才能生成参考方案");
-        return;
-    }
-    const hotPool = getHotNums(12);
-    const coldPool = getColdNums(12);
-    const backHot = getBackHot();
-    const backCold = getBackCold();
-    const last = dataList[dataList.length-1];
-    let out = "【方案1｜热号优先思路】\n";
-    let f1 = pickFromPool(hotPool,5);
-    let b1 = pickFromPool(backHot,2);
-    out += f1.map(x=>String(x).padStart(2,'0')).join(" ")+" + "+b1.map(x=>String(x).padStart(2,'0')).join(" ")+"\n\n";
-    out += "【方案2｜冷号回补思路】\n";
-    let f2 = pickFromPool(coldPool,5);
-    let b2 = pickFromPool(backCold,2);
-    out += f2.map(x=>String(x).padStart(2,'0')).join(" ")+" + "+b2.map(x=>String(x).padStart(2,'0')).join(" ")+"\n\n";
-    out += "【方案3｜均衡搭配思路（冷热混合）】\n";
-    let mix = [...pickFromPool(hotPool,3),...pickFromPool(coldPool,2)];
-    mix = [...new Set(mix)];
-    mix.sort((a,b)=>a-b);
-    let b3 = pickFromPool([...backHot,...backCold],2);
-    out += mix.map(x=>String(x).padStart(2,'0')).join(" ")+" + "+b3.map(x=>String(x).padStart(2,'0')).join(" ")+"\n\n";
-    out += "【方案4｜防守思路（避开上期重号）】\n";
-    let safePool = Object.keys(frontStat).map(Number).filter(n=>!last.f.includes(n));
-    let f4 = pickFromPool(safePool,5);
-    let b4 = pickFromPool([1,2,3,4,5,6,7,8,9,10,11,12].filter(n=>!last.b.includes(n)),2);
-    out += f4.map(x=>String(x).padStart(2,'0')).join(" ")+" + "+b4.map(x=>String(x).padStart(2,'0')).join(" ")+"\n\n";
-    out += "⚠️说明：全部为历史统计规则自动组合，纯娱乐参考，开奖随机！";
-    document.getElementById("refBox").innerText = out;
-}
+    if df["期号"].eq("").any() or df["期号"].isna().any():
+        return None, "文件中有空期号。"
+    if df["期号"].duplicated().any():
+        return None, "文件中有重复期号。"
 
-// 条件筛选生成
-function filterAndGen(){
-    alert("条件筛选模块已就绪，可继续调整参数生成符合条件号码");
-}
+    for col in NUMBER_COLUMNS:
+        df[col] = pd.to_numeric(df[col], errors="coerce")
 
-// 初始化
-loadData();
-</script>
-</body>
-</html>
+    if df[NUMBER_COLUMNS].isna().any().any():
+        return None, "号码列含空值或非数字内容。"
+
+    for col in NUMBER_COLUMNS:
+        if not (df[col] % 1 == 0).all():
+            return None, f"{col} 中有非整数号码。"
+
+    df[NUMBER_COLUMNS] = df[NUMBER_COLUMNS].astype(int)
+
+    bad_rows = []
+    for index, row in df.iterrows():
+        front = [row[col] for col in FRONT_COLUMNS]
+        back = [row[col] for col in BACK_COLUMNS]
+        error = validate_draw(row["期号"], front, back)
+        if error:
+            bad_rows.append(index + 2)
+
+    if bad_rows:
+        return None, f"以下 CSV 行的号码不符合规则：{bad_rows[:20]}"
+
+    duplicates = sorted(set(df["期号"]) & existing_issues)
+    if duplicates:
+        return None, f"这些期号已经录入：{', '.join(duplicates[:10])}"
+
+    return df, None
+
+
+def frequency_table(df, columns, max_number):
+    values = df[columns].to_numpy().ravel()
+    counts = pd.Series(values).value_counts()
+    result = pd.DataFrame({"号码": range(1, max_number + 1)})
+    result["出现次数"] = result["号码"].map(counts).fillna(0).astype(int)
+
+    # 遗漏：从最新一期往回数，距离最近一次出现的期数
+    latest_first = df.iloc[::-1]
+    gaps = {}
+    for number in range(1, max_number + 1):
+        gap = 0
+        found = False
+        for _, row in latest_first.iterrows():
+            if number in row[columns].values:
+                found = True
+                break
+            gap += 1
+        gaps[number] = gap if found else len(df)
+
+    result["当前遗漏期数"] = result["号码"].map(gaps)
+    return result
+
+
+# ---------- 页面 ----------
+st.set_page_config(page_title="大乐透数据实验室", page_icon="🎱", layout="wide")
+st.title("大乐透数据实验室")
+st.caption("用于管理和分析历史开奖数据；统计结果不代表能够预测未来开奖。")
+
+data = load_data()
+existing_issues = set(data["期号"].astype(str)) if not data.empty else set()
+
+tab_entry, tab_import, tab_analysis, tab_manage = st.tabs(
+    ["手动录入", "批量导入", "历史分析", "数据管理"]
+)
+
+with tab_entry:
+    st.subheader("录入一期开奖")
+    with st.form("entry_form"):
+        issue = st.text_input("期号", placeholder="例如：2026001")
+
+        st.write("前区号码（1–35）")
+        front_cols = st.columns(5)
+        front = [
+            front_cols[i].number_input(
+                f"前区{i + 1}", min_value=1, max_value=35,
+                value=i + 1, step=1, key=f"manual_front_{i}"
+            )
+            for i in range(5)
+        ]
+
+        st.write("后区号码（1–12）")
+        back_cols = st.columns(2)
+        back = [
+            back_cols[i].number_input(
+                f"后区{i + 1}", min_value=1, max_value=12,
+                value=i + 1, step=1, key=f"manual_back_{i}"
+            )
+            for i in range(2)
+        ]
+
+        submitted = st.form_submit_button("保存开奖数据")
+
+    if submitted:
+        error = validate_draw(issue, front, back)
+        if error:
+            st.error(error)
+        elif issue.strip() in existing_issues:
+            st.error("该期号已经录入。")
+        else:
+            save_draw(issue.strip(), front, back)
+            st.success(f"已保存期号 {issue.strip()}。")
+            st.rerun()
+
+with tab_import:
+    st.subheader("批量导入")
+    st.write("上传 CSV 文件，可一次导入 100 期或更多。")
+
+    template = pd.DataFrame(columns=CSV_COLUMNS)
+    st.download_button(
+        "下载 CSV 模板",
+        data=template.to_csv(index=False).encode("utf-8-sig"),
+        file_name="大乐透数据模板.csv",
+        mime="text/csv",
+    )
+
+    uploaded = st.file_uploader("选择开奖数据 CSV", type=["csv"])
+    if uploaded is not None:
+        try:
+            incoming = pd.read_csv(
+                io.BytesIO(uploaded.getvalue()),
+                dtype={"期号": str},
+            )
+            cleaned, error = validate_csv(incoming, existing_issues)
+
+            if error:
+                st.error(error)
+            else:
+                st.dataframe(cleaned.head(10), use_container_width=True)
+                st.write(f"校验通过，共 {len(cleaned)} 期。")
+                if st.button("确认导入", type="primary"):
+                    import_draws(cleaned)
+                    st.success(f"已导入 {len(cleaned)} 期数据。")
+                    st.rerun()
+        except Exception as exc:
+            st.error(f"读取文件失败：{exc}")
+
+with tab_analysis:
+    st.subheader("历史统计")
+    if data.empty:
+        st.info("请先手动录入或导入开奖数据。")
+    else:
+        period = st.selectbox("分析范围", ["全部", "最近 30 期", "最近 100 期"])
+        count = {"全部": len(data), "最近 30 期": 30, "最近 100 期": 100}[period]
+        analysis_data = data.tail(count)
+
+        st.caption(f"当前分析 {len(analysis_data)} 期。期号排序按文本顺序，请确保期号格式统一。")
+
+        c1, c2, c3 = st.columns(3)
+        c1.metric("数据总期数", len(data))
+        c2.metric("本次分析期数", len(analysis_data))
+        c3.metric("最新记录期号", str(data.iloc[-1]["期号"]))
+
+        left, right = st.columns(2)
+        front_stats = frequency_table(analysis_data, FRONT_COLUMNS, 35)
+        back_stats = frequency_table(analysis_data, BACK_COLUMNS, 12)
+
+        with left:
+            st.markdown("**前区号码统计**")
+            st.bar_chart(front_stats.set_index("号码")["出现次数"])
+            st.dataframe(front_stats, hide_index=True, use_container_width=True)
+
+        with right:
+            st.markdown("**后区号码统计**")
+            st.bar_chart(back_stats.set_index("号码")["出现次数"])
+            st.dataframe(back_stats, hide_index=True, use_container_width=True)
+
+        st.info(
+            "出现次数和当前遗漏仅是历史描述。每期开奖具有随机性，"
+            "历史统计不能证明某个号码未来更容易或更难出现。"
+        )
+
+with tab_manage:
+    st.subheader("数据管理")
+    data = load_data()
+
+    if data.empty:
+        st.info("目前没有已录入数据。")
+    else:
+        st.write(f"当前共 {len(data)} 期数据。")
+        st.dataframe(data, use_container_width=True)
+
+        st.download_button(
+            "下载全部数据 CSV",
+            data=data.to_csv(index=False).encode("utf-8-sig"),
+            file_name="大乐透开奖数据.csv",
+            mime="text/csv",
+        )
+
+        issue_to_delete = st.selectbox(
+            "选择要删除的期号",
+            options=data["期号"].astype(str).tolist(),
+        )
+        if st.button("删除所选期号", type="secondary"):
+            delete_draw(issue_to_delete)
+            st.success(f"已删除期号 {issue_to_delete}。")
+            st.rerun()
+```
+
+安装并启动：
+
+```bash
+pip install streamlit pandas
+streamlit run app.py
+```
+
+在“批量导入”页下载模板，填入真实开奖数据后上传。程序会把数据保存到当前目录的 `lotto.db`。使用前建议先备份该文件；这版尚未接入官方数据源，也没有用户登录和云端同步。
