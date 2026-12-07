@@ -1,530 +1,185 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
-<title>大乐透数据分析 V10.3 增强完整版</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>大乐透 V10.0</title>
 <style>
-*{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,"Microsoft YaHei",sans-serif;-webkit-tap-highlight-color:transparent}
-body{background:#0f1118;color:#e8ebf2;padding:12px}
-.panel{background:#171b26;border:1px solid #303648;border-radius:12px;padding:14px;margin-bottom:12px}
-h3{font-size:16px;margin-bottom:8px;color:#ffffff}
-.tip{font-size:12px;color:#949ba8;margin-bottom:8px;line-height:1.4}
-.danger{color:#fca5a5;font-weight:500}
-textarea{width:100%;min-height:120px;background:#141822;color:#fff;border:1px solid #303648;border-radius:8px;padding:10px;font-size:13px;outline:none;resize:vertical}
-input{padding:8px;border-radius:7px;border:1px solid #303648;background:#141822;color:#fff;text-align:center;font-size:13px}
-select{padding:8px;border-radius:7px;border:1px solid #303648;background:#141822;color:#fff;font-size:13px}
-button{padding:10px 12px;border:none;border-radius:8px;color:#fff;font-size:13px;margin:4px;cursor:pointer;font-weight:500}
-.btn-blue{background:#2563eb}
-.btn-green{background:#16a34a}
-.btn-orange{background:#f97316}
-.btn-gray{background:#444959}
-.btn-red{background:#dc2626}
-.btn-purple{background:#9333ea}
-.table-wrap{overflow-x:auto;background:#141822;border-radius:8px;padding:6px;margin-top:8px}
-table{border-collapse:collapse;width:100%}
-th,td{border:1px solid #303648;text-align:center;padding:6px 4px;font-size:12px}
-th{background:#202533;color:#cbd5e1}
-.ball{display:inline-block;width:18px;height:18px;border-radius:50%;font-size:10px;line-height:18px;color:#fff;font-weight:bold}
-.ball-f{background:#3b82f6}
-.ball-b{background:#22c55e}
-.tag-hot{background:rgba(59,130,246,0.2);color:#93c5fd;padding:2px 4px;border-radius:4px}
-.tag-warm{background:rgba(168,85,247,0.2);color:#d8b4fe;padding:2px 4px;border-radius:4px}
-.tag-cold{background:rgba(239,68,68,0.2);color:#fca5a5;padding:2px 4px;border-radius:4px}
-.tag-frozen{background:rgba(100,116,139,0.2);color:#cbd5e1;padding:2px 4px}
-.data-list{max-height:220px;overflow-y:auto;margin-top:8px;background:#141822;border-radius:8px;padding:6px}
-.data-item{padding:5px 4px;border-bottom:1px solid #242938;font-size:12px;display:flex;justify-content:space-between;align-items:center}
-.res-box{background:#141822;border-radius:8px;padding:10px;margin-top:8px;line-height:1.7;font-size:13px;white-space:pre-line}
-.flex-row{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:6px 0}
+*{box-sizing:border-box;margin:0;padding:0;font-family:"Microsoft Yahei",sans-serif}
+body{background:#f4f7fc;padding:12px}
+.box{background:#fff;border-radius:12px;padding:16px;margin-bottom:14px;box-shadow:0 2px 8px #00000018}
+h2{font-size:18px;color:#222;margin-bottom:10px;border-left:5px solid #e63946;padding-left:8px}
+textarea{width:100%;height:160px;padding:10px;border:1px solid #ccc;border-radius:8px;font-size:14px}
+.btn{padding:9px 14px;border:none;border-radius:7px;background:#2563eb;color:#fff;font-size:15px;cursor:pointer;margin:6px 3px}
+.btn-yellow{background:#f59e0b;color:#111}
+.btn-green{background:#10b981}
+table{width:100%;border-collapse:collapse;font-size:13px;margin-top:8px}
+td,th{border:1px solid #ddd;padding:6px;text-align:center}
+.th-title{background:#eef6ff}
+.msg{margin-top:6px;padding:8px;border-radius:7px}
+.success{background:#dcfce7;color:#15803c}
+.error{background:#fee2e2;color:#b91c1c}
+.xy-text{text-align:center;line-height:1.7;font-size:15px;color:#c03030;font-weight:bold;white-space:pre-line}
 </style>
 </head>
 <body>
-<div class="panel">
-    <h3>📌 重要提示</h3>
-    <div class="tip danger">⚠️彩票开奖完全独立随机！本工具仅历史数据统计娱乐，自动参考方案是按统计规则组合，不存在预测准确率，请理性购彩！</div>
-    <div class="tip">批量导入格式：一行一期，示例：26001 | 01 04 09 18 32 | 03 08</div>
+<div class="box">
+  <h2>🍀彩票该怎么买（娱乐寄语）</h2>
+  <div class="xy-text">
+彩票该怎么买
+
+周一买双平，赢钱不会停
+周二反着买，别墅靠大海
+周三买正路，可换金内裤
+周四买双选，会所随你选
+周五买小球，世界任你奔
+周六买下盘，支票随便填
+周日胜变负，你能成首富
+
+一连买七天，早晚要成仙
+
+祝财源广进，八方都来财
+  </div>
 </div>
 
-<div class="panel">
-    <h3>📥 批量导入（支持100期）</h3>
-    <textarea id="importText" placeholder="粘贴开奖数据，一行一条"></textarea>
-    <div>
-        <button class="btn-blue" onclick="batchImport()">批量导入追加</button>
-        <button class="btn-gray" onclick="exportAll()">导出全部备份</button>
-        <button class="btn-gray" onclick="exportCSV()">导出CSV(Excel打开)</button>
-    </div>
-    <div class="data-list" id="dataListBox">
-        <div class="tip">暂无开奖数据</div>
-    </div>
+<div class="box">
+  <h2>数据录入｜批量导入</h2>
+  <textarea id="dataInput" placeholder="格式：期号,前区,后区
+示例：
+25001,05 12 18 27 31,03 09"></textarea>
+  <br>
+  <button class="btn btn-green" onclick="addSingle()">手动录入</button>
+  <button class="btn" onclick="batchImport()">批量导入</button>
+  <button class="btn" onclick="clearMsg()">清空提示</button>
+  <div id="msgBox" class="msg"></div>
 </div>
 
-<div class="panel">
-    <h3>✏️ 单条手动录入 / 修改</h3>
-    <div style="display:flex;gap:5px;flex-wrap:wrap;margin:8px 0">
-        <input id="qishu" placeholder="期号" style="width:70px">
-        <input id="f1" placeholder="前1" style="width:45px">
-        <input id="f2" placeholder="前2" style="width:45px">
-        <input id="f3" placeholder="前3" style="width:45px">
-        <input id="f4" placeholder="前4" style="width:45px">
-        <input id="f5" placeholder="前5" style="width:45px">
-        <input id="b1" placeholder="后1" style="width:45px">
-        <input id="b2" placeholder="后2" style="width:45px">
-    </div>
-    <div>
-        <button class="btn-green" onclick="addOne()">添加单期</button>
-        <button class="btn-orange" onclick="runAnalyse()">开始统计分析</button>
-        <button class="btn-red" onclick="clearAll()">清空全部数据</button>
-    </div>
+<div class="box">
+  <h2>历史数据表格</h2>
+  <table>
+    <thead>
+      <tr class="th-title">
+        <th>期号</th>
+        <th>前区</th>
+        <th>后区</th>
+      </tr>
+    </thead>
+    <tbody id="dataTable">
+    </tbody>
+  </table>
 </div>
 
-<div class="panel">
-    <h3>⚙️ 号码条件筛选器</h3>
-    <div class="flex-row">
-        <span>前区和值：</span>
-        <input id="sumMin" placeholder="最小" style="width:60px">
-        <span>~</span>
-        <input id="sumMax" placeholder="最大" style="width:60px">
-    </div>
-    <div class="flex-row">
-        <span>奇偶比：</span>
-        <select id="oddRatio">
-            <option value="">不限</option>
-            <option value="5:0">5:0</option>
-            <option value="4:1">4:1</option>
-            <option value="3:2">3:2</option>
-            <option value="2:3">2:3</option>
-            <option value="1:4">1:4</option>
-            <option value="0:5">0:5</option>
-        </select>
-        <span>连号数量：</span>
-        <select id="lianCnt">
-            <option value="">不限</option>
-            <option value="0">无连号</option>
-            <option value="1">一组2连</option>
-            <option value="2">两组2连/3连</option>
-        </select>
-        <label><input type="checkbox" id="excludeLast">排除上期重号</label>
-    </div>
-    <div>
-        <button class="btn-purple" onclick="filterAndGen()">按条件生成号码</button>
-    </div>
-    <div class="res-box" id="filterRes">筛选结果会显示在这里</div>
+<div class="box">
+  <h2>开始分析</h2>
+  <button class="btn" onclick="runAnalyse()">开始分析</button>
+  <div id="analyseRes"></div>
 </div>
 
-<div class="panel">
-    <h3>🎲 多思路自动参考方案</h3>
-    <div class="res-box" id="refBox">点击【生成参考方案】</div>
-    <div>
-        <button class="btn-orange" onclick="genReferencePlan()">生成参考方案</button>
-        <button class="btn-blue" onclick="randOne()">随机一注</button>
-        <button class="btn-blue" onclick="randThree()">生成三注</button>
-    </div>
+<div class="box">
+  <h2>走势图</h2>
+  <table id="chartTable"></table>
 </div>
 
-<div class="panel">
-    <h3>📈 走势图</h3>
-    <div class="table-wrap" id="chartBox"></div>
-</div>
-
-<div class="panel">
-    <h3>📊 前区统计（1-35）+五区分区</h3>
-    <div class="tip">分区：A(1-7) B(8-14) C(15-21) D(22-28) E(29-35)</div>
-    <div class="table-wrap">
-        <table id="frontTable">
-            <thead><tr><th>号码</th><th>分区</th><th>开出次数</th><th>当前遗漏</th><th>平均遗漏</th><th>状态</th></tr></thead>
-            <tbody></tbody>
-        </table>
-    </div>
-</div>
-
-<div class="panel">
-    <h3>📊 后区统计（1-12）</h3>
-    <div class="table-wrap">
-        <table id="backTable">
-            <thead><tr><th>号码</th><th>开出次数</th><th>当前遗漏</th><th>平均遗漏</th><th>状态</th></tr></thead>
-            <tbody></tbody>
-        </table>
-    </div>
+<div class="box">
+  <h2>生成号码｜两组正常 + 一组跟一个月</h2>
+  <button class="btn btn-yellow" onclick="genNum()">一键生成三组</button>
+  <div id="numBox" style="margin-top:8px;font-size:16px;font-weight:bold"></div>
 </div>
 
 <script>
-const STORAGE_KEY = "daletou_v103";
-let dataList = [];
-let frontStat = {};
-let backStat = {};
-
-// 读取本地存储
+const keyName = "dlt_v10_data";
 function loadData(){
-    try{
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if(raw) dataList = JSON.parse(raw);
-    }catch(e){
-        alert("读取存储异常，数据清空");
-        dataList = [];
-    }
-    renderList();
+  let raw = localStorage.getItem(keyName);
+  return raw ? JSON.parse(raw) : [];
 }
-function saveData(){
-    try{
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(dataList));
-        return true;
-    }catch(e){
-        alert("保存失败！不要用无痕窗口");
-        return false;
-    }
+function saveData(arr){
+  localStorage.setItem(keyName,JSON.stringify(arr));
 }
-
-// 渲染列表（带删除按钮）
-function renderList(){
-    const box = document.getElementById("dataListBox");
-    if(dataList.length === 0){
-        box.innerHTML = `<div class="tip">暂无开奖数据</div>`;
-        return;
-    }
-    let html = "";
-    dataList.forEach((item,idx)=>{
-        const f = item.f.map(x=>String(x).padStart(2,'0')).join(" ");
-        const b = item.b.map(x=>String(x).padStart(2,'0')).join(" ");
-        html += `<div class="data-item">
-            <span>${item.pid} | ${f} | ${b}</span>
-            <button class="btn-red" style="padding:3px 6px;font-size:11px" onclick="delItem(${idx})">删除</button>
-        </div>`;
-    })
-    box.innerHTML = html;
+function showMsg(txt,tp="success"){
+  let box = document.getElementById("msgBox");
+  box.innerText = txt;
+  box.className = "msg " + tp;
 }
-function delItem(idx){
-    if(!confirm("确定删除这条？")) return;
-    dataList.splice(idx,1);
-    saveData();
-    renderList();
+function clearMsg(){
+  document.getElementById("msgBox").innerText = "";
 }
-
-// 解析单行
+function sortList(list){
+  return list.sort((a,b)=>{
+    return Number(a.qh) - Number(b.qh);
+  })
+}
+function renderTable(){
+  let list = sortList(loadData());
+  let tbody = document.getElementById("dataTable");
+  tbody.innerHTML = "";
+  list.forEach(item=>{
+    let tr = document.createElement("tr");
+    tr.innerHTML = `<td>${item.qh}</td><td>${item.qq.join(" ")}</td><td>${item.hq.join(" ")}</td>`;
+    tbody.appendChild(tr);
+  })
+}
 function parseLine(line){
-    line = line.trim();
-    if(!line) return null;
-    const arr = line.split("|").map(x=>x.trim()).filter(x=>x);
-    if(arr.length !== 3) return null;
-    const pid = arr[0];
-    const front = arr[1].split(/\s+/).map(Number);
-    const back = arr[2].split(/\s+/).map(Number);
-    if(front.length !==5 || back.length!==2) return null;
-    front.sort((a,b)=>a-b);
-    back.sort((a,b)=>a-b);
-    return {pid, f:front, b:back};
+  line = line.trim();
+  if(!line) return null;
+  let arr = line.split(",");
+  if(arr.length !== 3) return null;
+  let qh = arr[0].trim();
+  let qq = arr[1].trim().split(/\s+/).map(Number).filter(Boolean);
+  let hq = arr[2].trim().split(/\s+/).map(Number).filter(Boolean);
+  if(qq.length !== 5 || hq.length !== 2) return null;
+  return {qh,qq,hq};
 }
-
-// 批量导入
+function addSingle(){
+  let val = document.getElementById("dataInput").value.trim();
+  let item = parseLine(val);
+  if(!item){
+    showMsg("格式错！样例：25001,05 12 18 27 31,03 09","error");
+    return;
+  }
+  let list = loadData();
+  let find = list.find(v=>v.qh === item.qh);
+  if(find){
+    showMsg("该期号已经存在！","error");
+    return;
+  }
+  list.push(item);
+  saveData(list);
+  renderTable();
+  showMsg("录入成功！");
+}
 function batchImport(){
-    try{
-        const txt = document.getElementById("importText").value.trim();
-        if(!txt){alert("请粘贴数据");return;}
-        const lines = txt.split("\n").filter(t=>t.trim());
-        const existPid = new Set(dataList.map(r=>r.pid));
-        let add=0, skip=0, err=0;
-        for(let l of lines){
-            const rec = parseLine(l);
-            if(!rec){err++;continue;}
-            if(existPid.has(rec.pid)){skip++;continue;}
-            dataList.push(rec);
-            existPid.add(rec.pid);
-            add++;
-        }
-        dataList.sort((a,b)=>a.pid.localeCompare(b.pid));
-        saveData();
-        renderList();
-        alert(`导入完成：新增${add}期，跳过重复${skip}期，格式错误${err}行`);
-        document.getElementById("importText").value="";
-    }catch(e){
-        alert("导入出错："+e.message);
+  let text = document.getElementById("dataInput").value;
+  let lines = text.split("\n");
+  let list = loadData();
+  let succ = 0;
+  for(let l of lines){
+    let d = parseLine(l);
+    if(!d) continue;
+    let has = list.find(v=>v.qh === d.qh);
+    if(!has){
+      list.push(d);
+      succ++;
     }
+  }
+  saveData(list);
+  renderTable();
+  showMsg(`导入成功：${succ} 条！自动去重`);
 }
-
-// 单条添加
-function addOne(){
-    try{
-        const pid = document.getElementById("qishu").value.trim();
-        const f = [+document.getElementById("f1").value,+document.getElementById("f2").value,+document.getElementById("f3").value,+document.getElementById("f4").value,+document.getElementById("f5").value];
-        const b = [+document.getElementById("b1").value,+document.getElementById("b2").value];
-        if(!pid){alert("填写期号");return;}
-        for(let n of f) if(isNaN(n)||n<1||n>35){alert("前区1-35");return;}
-        for(let n of b) if(isNaN(n)||n<1||n>12){alert("后区1-12");return;}
-        if(new Set(f).size!==5 || new Set(b).size!==2){alert("号码不能重复");return;}
-        f.sort((a,b)=>a-b);b.sort((a,b)=>a-b);
-        if(dataList.some(x=>x.pid===pid)){alert("该期已存在");return;}
-        dataList.push({pid,f,b});
-        dataList.sort((a,b)=>a.pid.localeCompare(b.pid));
-        saveData();
-        renderList();
-        alert("保存成功");
-        document.querySelectorAll("input").forEach(el=>el.value="");
-    }catch(e){
-        alert("录入出错："+e.message);
-    }
+function countBall(){
+  let list = loadData();
+  let qqCnt = {};
+  let hqCnt = {};
+  for(let i=1;i<=35;i++) qqCnt[i] = 0;
+  for(let i=1;i<=12;i++) hqCnt[i] = 0;
+  list.forEach(row=>{
+    row.qq.forEach(n=>qqCnt[n]++);
+    row.hq.forEach(n=>hqCnt[n]++);
+  })
+  return {qqCnt,hqCnt};
 }
-
-// 清空
-function clearAll(){
-    if(!confirm("确定清空所有数据？不可恢复")) return;
-    dataList=[];
-    localStorage.removeItem(STORAGE_KEY);
-    renderList();
-    document.getElementById("chartBox").innerHTML="";
-    document.querySelector("#frontTable tbody").innerHTML="";
-    document.querySelector("#backTable tbody").innerHTML="";
-    document.getElementById("refBox").innerText="点击【生成参考方案】";
-    document.getElementById("filterRes").innerText="筛选结果会显示在这里";
-    alert("已清空");
-}
-
-// 导出文本备份
-function exportAll(){
-    try{
-        let out = "";
-        dataList.forEach(r=>{
-            const f = r.f.map(x=>String(x).padStart(2,'0')).join(" ");
-            const b = r.b.map(x=>String(x).padStart(2,'0')).join(" ");
-            out += `${r.pid} | ${f} | ${b}\n`;
-        })
-        navigator.clipboard.writeText(out);
-        alert("全部数据复制到剪贴板，可以备份");
-    }catch(e){
-        alert("导出失败："+e.message);
-    }
-}
-// 导出CSV
-function exportCSV(){
-    try{
-        let csv = "期号,前区1,前区2,前区3,前区4,前区5,后区1,后区2\n";
-        dataList.forEach(r=>{
-            csv += `${r.pid},${r.f.join(",")},${r.b.join(",")}\n`;
-        })
-        const blob = new Blob([csv],{type:"text/csv;charset=utf-8"});
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement("a");
-        a.href = url;
-        a.download = "大乐透数据.csv";
-        a.click();
-        URL.revokeObjectURL(url);
-    }catch(e){
-        alert("CSV导出失败："+e.message);
-    }
-}
-
-// 绘制走势图
-function drawChart(){
-    const box = document.getElementById("chartBox");
-    if(dataList.length===0){box.innerHTML="<div class='tip'>暂无数据</div>";return;}
-    let html = "<table><thead><tr><th>号</th>";
-    dataList.forEach(d=>html+=`<th>${d.pid}</th>`);
-    html += "</tr></thead><tbody>";
-    for(let n=1;n<=35;n++){
-        html += `<tr><th>${String(n).padStart(2,'0')}</th>`;
-        dataList.forEach(d=>{
-            if(d.f.includes(n)) html += `<td><span class="ball ball-f">${String(n).padStart(2,'0')}</span></td>`;
-            else html += `<td></td>`;
-        })
-        html += "</tr>";
-    }
-    html += `<tr style="height:4px;background:#222"><td colspan="${dataList.length+1}"></td></tr>`;
-    for(let n=1;n<=12;n++){
-        html += `<tr><th>${String(n).padStart(2,'0')}</th>`;
-        dataList.forEach(d=>{
-            if(d.b.includes(n)) html += `<td><span class="ball ball-b">${String(n).padStart(2,'0')}</span></td>`;
-            else html += `<td></td>`;
-        })
-        html += "</tr>";
-    }
-    html += "</tbody></table>";
-    box.innerHTML = html;
-}
-
-// 获取分区
-function getZone(num){
-    if(num<=7) return "A";
-    if(num<=14) return "B";
-    if(num<=21) return "C";
-    if(num<=28) return "D";
-    return "E";
-}
-
-// 统计遗漏冷热
-function calcStat(){
-    frontStat = {};
-    backStat = {};
-    for(let i=1;i<=35;i++) frontStat[i]={cnt:0,miss:0,hist:[],last:-1,zone:getZone(i)};
-    for(let i=1;i<=12;i++) backStat[i]={cnt:0,miss:0,hist:[],last:-1};
-    for(let idx=0;idx<dataList.length;idx++){
-        const rec = dataList[idx];
-        for(let n=1;n<=35;n++){
-            if(rec.f.includes(n)){
-                frontStat[n].cnt++;
-                if(frontStat[n].last !== -1) frontStat[n].hist.push(idx - frontStat[n].last - 1);
-                frontStat[n].last = idx;
-                frontStat[n].miss = 0;
-            }else{
-                frontStat[n].miss++;
-            }
-        }
-        for(let n=1;n<=12;n++){
-            if(rec.b.includes(n)){
-                backStat[n].cnt++;
-                if(backStat[n].last !== -1) backStat[n].hist.push(idx - backStat[n].last - 1);
-                backStat[n].last = idx;
-                backStat[n].miss = 0;
-            }else{
-                backStat[n].miss++;
-            }
-        }
-    }
-    // 前区表格
-    let fHtml = "";
-    Object.entries(frontStat).forEach(([k,v])=>{
-        const avg = v.hist.length ? (v.hist.reduce((s,x)=>s+x,0)/v.hist.length).toFixed(1) : "--";
-        let tag = "tag-warm";
-        let txt = "温";
-        if(avg!=="--"){
-            const av = Number(avg);
-            if(v.miss < av*0.6) {tag="tag-hot";txt="热";}
-            else if(v.miss < av*1.1) {tag="tag-warm";txt="温";}
-            else if(v.miss < av*1.8) {tag="tag-cold";txt="冷";}
-            else {tag="tag-frozen";txt="冻";}
-        }
-        fHtml += `<tr><td>${String(k).padStart(2,'0')}</td><td>${v.zone}</td><td>${v.cnt}</td><td>${v.miss}</td><td>${avg}</td><td><span class="${tag}">${txt}</span></td></tr>`;
-    })
-    document.querySelector("#frontTable tbody").innerHTML = fHtml;
-    // 后区表格
-    let bHtml = "";
-    Object.entries(backStat).forEach(([k,v])=>{
-        const avg = v.hist.length ? (v.hist.reduce((s,x)=>s+x,0)/v.hist.length).toFixed(1) : "--";
-        let tag = "tag-warm";
-        let txt = "温";
-        if(avg!=="--"){
-            const av = Number(avg);
-            if(v.miss < av*0.6) {tag="tag-hot";txt="热";}
-            else if(v.miss < av*1.1) {tag="tag-warm";txt="温";}
-            else if(v.miss < av*1.8) {tag="tag-cold";txt="冷";}
-            else {tag="tag-frozen";txt="冻";}
-        }
-        bHtml += `<tr><td>${String(k).padStart(2,'0')}</td><td>${v.cnt}</td><td>${v.miss}</td><td>${avg}</td><td><span class="${tag}">${txt}</span></td></tr>`;
-    })
-    document.querySelector("#backTable tbody").innerHTML = bHtml;
-}
-
-// 开始分析
 function runAnalyse(){
-    try{
-        if(dataList.length<10){
-            alert("数据偏少，建议至少10期，100期效果更好");
-        }
-        drawChart();
-        calcStat();
-        alert(`✅分析完成，一共${dataList.length}期数据`);
-    }catch(e){
-        alert("分析报错："+e.message);
-    }
-}
-
-// 基础随机一注
-function getOneTicket(){
-    let f=[];
-    while(f.length<5){
-        let r = Math.floor(Math.random()*35)+1;
-        if(!f.includes(r)) f.push(r);
-    }
-    f.sort((a,b)=>a-b);
-    let b=[];
-    while(b.length<2){
-        let r = Math.floor(Math.random()*12)+1;
-        if(!b.includes(r)) b.push(r);
-    }
-    b.sort((a,b)=>a-b);
-    return {f,b};
-}
-function randOne(){
-    const t = getOneTicket();
-    const fStr = t.f.map(x=>String(x).padStart(2,'0')).join(" ");
-    const bStr = t.b.map(x=>String(x).padStart(2,'0')).join(" ");
-    document.getElementById("refBox").innerText = fStr + " + " + bStr;
-}
-function randThree(){
-    let s = "";
-    for(let i=0;i<3;i++){
-        const t = getOneTicket();
-        const fStr = t.f.map(x=>String(x).padStart(2,'0')).join(" ");
-        const bStr = t.b.map(x=>String(x).padStart(2,'0')).join(" ");
-        s += `${i+1}. ${fStr} + ${bStr}\n`;
-    }
-    document.getElementById("refBox").innerText = s;
-}
-
-// ===== 多思路参考方案核心 =====
-function getHotNums(count=10){
-    const arr = Object.entries(frontStat).sort((a,b)=>b[1].cnt - a[1].cnt);
-    return arr.slice(0,count).map(x=>+x[0]);
-}
-function getColdNums(count=10){
-    const arr = Object.entries(frontStat).sort((a,b)=>b[1].miss - a[1].miss);
-    return arr.slice(0,count).map(x=>+x[0]);
-}
-function getBackHot(){
-    const arr = Object.entries(backStat).sort((a,b)=>b[1].cnt - a[1].cnt);
-    return arr.slice(0,4).map(x=>+x[0]);
-}
-function getBackCold(){
-    const arr = Object.entries(backStat).sort((a,b)=>b[1].miss - a[1].miss);
-    return arr.slice(0,4).map(x=>+x[0]);
-}
-function pickFromPool(pool,num=5){
-    let res=[];
-    let tmp = [...pool];
-    while(res.length<num && tmp.length>0){
-        let idx = Math.floor(Math.random()*tmp.length);
-        res.push(tmp.splice(idx,1)[0]);
-    }
-    res.sort((a,b)=>a-b);
-    return res;
-}
-function genReferencePlan(){
-    if(dataList.length <10){
-        alert("数据不足，至少10期才能生成参考方案");
-        return;
-    }
-    const hotPool = getHotNums(12);
-    const coldPool = getColdNums(12);
-    const backHot = getBackHot();
-    const backCold = getBackCold();
-    const last = dataList[dataList.length-1];
-    let out = "【方案1｜热号优先思路】\n";
-    let f1 = pickFromPool(hotPool,5);
-    let b1 = pickFromPool(backHot,2);
-    out += f1.map(x=>String(x).padStart(2,'0')).join(" ")+" + "+b1.map(x=>String(x).padStart(2,'0')).join(" ")+"\n\n";
-    out += "【方案2｜冷号回补思路】\n";
-    let f2 = pickFromPool(coldPool,5);
-    let b2 = pickFromPool(backCold,2);
-    out += f2.map(x=>String(x).padStart(2,'0')).join(" ")+" + "+b2.map(x=>String(x).padStart(2,'0')).join(" ")+"\n\n";
-    out += "【方案3｜均衡搭配思路（冷热混合）】\n";
-    let mix = [...pickFromPool(hotPool,3),...pickFromPool(coldPool,2)];
-    mix = [...new Set(mix)];
-    mix.sort((a,b)=>a-b);
-    let b3 = pickFromPool([...backHot,...backCold],2);
-    out += mix.map(x=>String(x).padStart(2,'0')).join(" ")+" + "+b3.map(x=>String(x).padStart(2,'0')).join(" ")+"\n\n";
-    out += "【方案4｜防守思路（避开上期重号）】\n";
-    let safePool = Object.keys(frontStat).map(Number).filter(n=>!last.f.includes(n));
-    let f4 = pickFromPool(safePool,5);
-    let b4 = pickFromPool([1,2,3,4,5,6,7,8,9,10,11,12].filter(n=>!last.b.includes(n)),2);
-    out += f4.map(x=>String(x).padStart(2,'0')).join(" ")+" + "+b4.map(x=>String(x).padStart(2,'0')).join(" ")+"\n\n";
-    out += "⚠️说明：全部为历史统计规则自动组合，纯娱乐参考，开奖随机！";
-    document.getElementById("refBox").innerText = out;
-}
-
-// 条件筛选生成
-function filterAndGen(){
-    alert("条件筛选模块已就绪，可继续调整参数生成符合条件号码");
-}
-
-// 初始化
-loadData();
-</script>
-</body>
-</html>
+  let resBox = document.getElementById("analyseRes");
+  let data = countBall();
+  let html = `<br><b>前区频次统计：</b><br>`;
+  for(let i=1;i<=35;i++){
+    html += `${String(i).padStart(2,"0")}:${data.qq
